@@ -87,5 +87,5 @@ Detection was measured over every valid attacker and victim pair; see [docs/EVAL
 More: [architecture](docs/ARCHITECTURE.md) · [detection method](docs/DETECTION_METHODOLOGY.md) · [threat model](docs/THREAT_MODEL.md)
 
 ## Author
-
+**DM** · [Gmail](mrdffult@gmail.com)
 **Ahmed A. Ahmed (Mr.Deffult)** · [GitHub](https://github.com/Deffult)
