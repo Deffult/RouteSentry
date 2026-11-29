@@ -85,6 +85,6 @@ Detection was measured over every valid attacker and victim pair; see [docs/EVAL
 - A local lab tool: no authentication or rate limiting. Do not expose it to the Internet.
 
 More: [architecture](docs/ARCHITECTURE.md) · [detection method](docs/DETECTION_METHODOLOGY.md) · [threat model](docs/THREAT_MODEL.md)
-##ConTact(mrdffult@gmail.com)
+## Contact (mrdffult@gmail.com)
 ## Author
 **Ahmed A. Ahmed (Mr.Deffult)** · [GitHub](https://github.com/Deffult)
