@@ -38,21 +38,21 @@ class, from real data. That is the point of the exercise, and it is the first
 thing this project has shown that it did not author itself.
 
 The second thing the numbers say is less flattering, and more useful: **the
-ranking was wrong**. Scored the old way, in the 2019 hour the true incident
-(AS396531, 64,034 prefixes) came tenth of 619, because the score rewards how
+ranking was wrong**. Scored the old way, in the verizon-leak-2019 window the true incident
+(AS396531, 64,034 prefixes) came 60th of 619, because the score rewards how
 *unusual* an announcement looks, not how much of the Internet it affects. The
-top of the list was a forged-origin incident claiming four prefixes.
+top of the list was a sub-prefix hijack claiming 40 prefixes.
 
 Incidents are now ranked by blast radius - the number of distinct prefixes an
 incident claims - before their risk score. Nothing about detection changed; only
-the order an operator reads. Measured on the same hour, the documented attacker
-moves from tenth to **first of 619**, and the second and third places are the
+the order an operator reads. Measured on the same window, the documented attacker
+moves from 60th to **first of 619**, and the second and third places are the
 other large events in the archive (13,828 and 2,228 prefixes). A single-prefix
 oddity can no longer bury a 64,000-prefix leak.
 
-The third: the alarm stream is large (900-1,400 incidents per window across the
+The third: the alarm stream is large (619-1,455 incidents per window across the
 full table). Most of those are real routing churn, not mistakes - the Internet
-changes constantly - but an operator cannot act on 200 alerts an hour. Watchlist
+changes constantly - but an operator cannot act on that many alerts. Watchlist
 precision is the honest measure, and it is what the next iteration reports.
 
 
@@ -60,7 +60,7 @@ precision is the honest measure, and it is what the next iteration reports.
 
 | incident | detected | attacker named | class | first alarm | incidents in window |
 |---|---|---|---|---|---|
-| youtube-2008 | yes | yes | `subprefix_hijack` | 2008-02-24T18:47:57Z | 940 |
+| youtube-2008 | yes | yes | `subprefix_hijack` | 2008-02-24T18:47:57Z | 989 |
 | verizon-leak-2019 | yes | yes | `route_leak` | 2019-06-24T10:34:21Z | 619 |
 
 ### Pakistan Telecom hijacks YouTube's 208.65.153.0/24
@@ -68,17 +68,17 @@ precision is the honest measure, and it is what the next iteration reports.
 - Ground truth: https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/
 - Documented attacker: AS17557, documented class: `subprefix_hijack`
 - Window: 2008-02-24T16:00:00Z to 2008-02-24T22:00:00Z; control window 2008-02-17T16:00:00Z to 2008-02-17T22:00:00Z
-- 332,359 distinct announcements judged in the window
+- 368,445 distinct announcements judged in the window
 - Detected: **yes**; attacker named: **yes**; class: `subprefix_hijack` (matches)
 - First alarm: 2008-02-24T18:47:57Z, risk score 93
-- Incidents raised in the window: 940; on the documented prefixes: 3
+- Incidents raised in the window: 989; on the documented prefixes: 3
 - Note: RIPE NCC RIS: AS17557 announced the /24 at 18:47 UTC, withdrawn 21:01.
 
 | incident on a documented prefix | suspect | severity | risk | prefixes |
 |---|---|---|---|---|
+| unexpected_more_specific | AS36561 | medium | 48 | 3 |
 | subprefix_hijack | AS17557 | critical | 93 | 2 |
 | forged_origin_subprefix | AS4323 | high | 66 | 1 |
-| unexpected_more_specific | AS36561 | medium | 48 | 3 |
 
 Control window: 367,403 announcements, 911 incidents (subprefix_hijack 286, unexpected_more_specific 183, route_leak 170, forged_origin_hijack 150, origin_hijack 73, forged_origin_subprefix 49), 0 of them on the documented prefixes.
 
@@ -87,7 +87,7 @@ Control window: 367,403 announcements, 911 incidents (subprefix_hijack 286, unex
 - Ground truth: https://blog.cloudflare.com/the-deep-dive-into-how-verizon-and-a-bgp-optimizer-knocked-large-parts-of-the-internet-offline-monday/
 - Documented attacker: AS396531, documented class: `route_leak`
 - Window: 2019-06-24T10:00:00Z to 2019-06-24T11:00:00Z; control window 2019-06-11T10:00:00Z to 2019-06-11T11:00:00Z
-- 666,717 distinct announcements judged in the window
+- 666,624 distinct announcements judged in the window
 - Detected: **yes**; attacker named: **yes**; class: `route_leak` (matches)
 - First alarm: 2019-06-24T10:34:21Z, risk score 80
 - Incidents raised in the window: 619; on the documented prefixes: 70
@@ -166,5 +166,5 @@ Control window: 367,403 announcements, 911 incidents (subprefix_hijack 286, unex
 | route_leak | AS200187 | medium | 46 | 1 |
 | unexpected_more_specific | AS34536 | low | 24 | 1 |
 
-Control window: 674,780 announcements, 1455 incidents (subprefix_hijack 452, route_leak 323, unexpected_more_specific 266, forged_origin_hijack 207, origin_hijack 176, forged_origin_subprefix 31), 41 of them on the documented prefixes.
+Control window: 674,741 announcements, 1455 incidents (subprefix_hijack 452, route_leak 323, unexpected_more_specific 266, forged_origin_hijack 207, origin_hijack 176, forged_origin_subprefix 31), 41 of them on the documented prefixes.
 

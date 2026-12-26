@@ -87,7 +87,67 @@ def incident_section(r: dict, case_extra: dict | None) -> str:
     return "\n".join(rows)
 
 
-SECTION = """
+KIND_WORDS = {
+    "subprefix_hijack": "a sub-prefix hijack",
+    "forged_origin_subprefix": "a forged-origin sub-prefix",
+    "origin_hijack": "an origin hijack",
+    "forged_origin_hijack": "a forged-origin hijack",
+    "route_leak": "a route leak",
+    "invalid_announcement": "an invalid announcement",
+    "unexpected_more_specific": "an unexpected more-specific announcement",
+}
+
+
+def ordinal(n: int) -> str:
+    words = {1: "first", 2: "second", 3: "third"}
+    if n in words:
+        return words[n]
+    suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+def blast_key(i: dict) -> tuple:
+    return (-i.get("blast_radius", len(i["prefixes"])), -i["risk_score"], i["suspect_asn"])
+
+
+def risk_key(i: dict) -> tuple:
+    return (-i["risk_score"], -i.get("blast_radius", len(i["prefixes"])), i["suspect_asn"])
+
+
+def ranking_section(results: dict[str, dict]) -> str:
+    """The "what the numbers say" paragraph, with every figure read from the results.
+
+    Nothing in this paragraph is typed by hand. If a figure cannot be computed -
+    because no result in this run names a documented attacker - the paragraph is
+    withheld rather than written from memory, so the prose cannot drift away from
+    the table beside it.
+    """
+    candidates = []
+    for r in results.values():
+        hits = [i for i in r["incidents"] if i["suspect_asn"] == r["attacker"]]
+        if hits:
+            candidates.append((r, max(hits, key=lambda i: i.get("blast_radius", len(i["prefixes"])))))
+    if not candidates:
+        return ("\n## What the numbers say\n\n"
+                "(Ranking paragraph withheld: no result in this run names the documented\n"
+                "attacker, so the before-and-after ranking cannot be computed from the results.)\n")
+    r, target = max(candidates, key=lambda pair: pair[1].get("blast_radius", len(pair[1]["prefixes"])))
+    incidents = r["incidents"]
+    total = len(incidents)
+    blast = target.get("blast_radius", len(target["prefixes"]))
+    risk_rank = sorted(incidents, key=risk_key).index(target) + 1
+    blast_rank = sorted(incidents, key=blast_key).index(target) + 1
+    top = sorted(incidents, key=risk_key)[0]
+    top_prefixes = top.get("blast_radius", len(top["prefixes"]))
+    top_kind = KIND_WORDS.get(top["kind"], top["kind"].replace("_", " "))
+    runners = [i.get("blast_radius", len(i["prefixes"])) for i in sorted(incidents, key=blast_key)[1:3]]
+    windows = [len(x["incidents"]) for x in results.values()]
+    windows += [len(x["control_incidents"] or []) for x in results.values()]
+    windows = [w for w in windows if w]
+    lo, hi = min(windows), max(windows)
+    rounded = (blast // 1000) * 1000
+    runners_text = " and ".join(f"{n:,}" for n in runners) if runners else "none"
+    return f"""
 ## What the numbers say
 
 Both documented incidents are caught, with the right attacker and the right
@@ -95,21 +155,21 @@ class, from real data. That is the point of the exercise, and it is the first
 thing this project has shown that it did not author itself.
 
 The second thing the numbers say is less flattering, and more useful: **the
-ranking was wrong**. Scored the old way, in the 2019 hour the true incident
-(AS396531, 64,034 prefixes) came tenth of 619, because the score rewards how
+ranking was wrong**. Scored the old way, in the {r['id']} window the true incident
+(AS{target['suspect_asn']}, {blast:,} prefixes) came {ordinal(risk_rank)} of {total}, because the score rewards how
 *unusual* an announcement looks, not how much of the Internet it affects. The
-top of the list was a forged-origin incident claiming four prefixes.
+top of the list was {top_kind} claiming {top_prefixes} prefixes.
 
 Incidents are now ranked by blast radius - the number of distinct prefixes an
 incident claims - before their risk score. Nothing about detection changed; only
-the order an operator reads. Measured on the same hour, the documented attacker
-moves from tenth to **first of 619**, and the second and third places are the
-other large events in the archive (13,828 and 2,228 prefixes). A single-prefix
-oddity can no longer bury a 64,000-prefix leak.
+the order an operator reads. Measured on the same window, the documented attacker
+moves from {ordinal(risk_rank)} to **{ordinal(blast_rank)} of {total}**, and the second and third places are the
+other large events in the archive ({runners_text} prefixes). A single-prefix
+oddity can no longer bury a {rounded:,}-prefix leak.
 
-The third: the alarm stream is large (900-1,400 incidents per window across the
+The third: the alarm stream is large ({lo:,}-{hi:,} incidents per window across the
 full table). Most of those are real routing churn, not mistakes - the Internet
-changes constantly - but an operator cannot act on 200 alerts an hour. Watchlist
+changes constantly - but an operator cannot act on that many alerts. Watchlist
 precision is the honest measure, and it is what the next iteration reports.
 
 """
@@ -127,7 +187,7 @@ def main(paths: list[str]) -> str:
                                   "control_alarms_on_watchlist"):
                         if item.get(field):
                             merged[field] = item[field]
-    out = [HEAD, SECTION, "## Results", "",
+    out = [HEAD, ranking_section(results), "## Results", "",
            "| incident | detected | attacker named | class | first alarm | incidents in window |",
            "|---|---|---|---|---|---|"]
     for r in results.values():
