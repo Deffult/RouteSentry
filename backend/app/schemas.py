@@ -49,3 +49,90 @@ class ScenarioIn(_Strict):
 
 class RunIn(ScenarioIn):
     defenses: dict[str, list[StrictInt]] = Field(default_factory=dict, max_length=3)
+
+
+# -- response models for the product pages -----------------------------------
+class RoaOut(BaseModel):
+    prefix: str
+    origin: int
+    max_length: int
+
+
+class PrefixOut(BaseModel):
+    prefix: str
+    in_lab: bool
+    origin: int | None
+    origin_as_name: str | None
+    covered_by: str | None
+    covered_by_origin: int | None
+    more_specific_of_lab_prefix: bool
+    roas: list[RoaOut]
+    authorised_origins: list[int]
+    rov_state: str
+    max_length: int | None
+    would_accept_outsider: str | None
+    same_origin_state: str | None = None
+    hijack_visibility: str
+
+
+class AsOut(BaseModel):
+    asn: int
+    providers: list[int]
+    customers: list[int]
+    peers: list[int]
+    degree: int
+    role: str
+    originates: list[str]
+    reaches: int
+    prefixes_in_lab: int
+    cannot_reach: list[str]
+
+
+class TimelineStep(BaseModel):
+    tick: int
+    changed_asns: list[int]
+    counts: dict[str, int]
+    harmed: int
+
+
+class TimelineIncident(BaseModel):
+    kind: str
+    suspect_asn: int
+    first_tick: int | None = None
+    risk_score: int
+
+
+class TimelineOut(BaseModel):
+    run_id: int | None = None
+    anomaly: str
+    attacker: int
+    victim_prefix: str
+    steps: list[TimelineStep]
+    incidents: list[TimelineIncident]
+    converged: bool
+
+
+class BenchmarkRow(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+    id: str
+    title: str
+    source: str
+    detected: bool
+    attributed: bool
+    incident_class: str | None = Field(alias="class", default=None)
+    first_alarm: str | None = None
+    watchlist_size: int
+    announcements: int
+    incident_count: int
+    control_incident_count: int
+    control_alarms_on_watchlist: int
+    rank_by_blast: int | None = None
+    rank_by_risk: int | None = None
+
+
+class BenchmarkOut(BaseModel):
+    generated_at: str | None = None
+    method: str | None = None
+    sources: list[str]
+    ranking_rule: str
+    rows: list[BenchmarkRow]

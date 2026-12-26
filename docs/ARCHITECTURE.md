@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-React + Cytoscape UI ──HTTP──▶ Starlette API (main.py, schemas.py)
+React + Cytoscape UI (8 pages) ──HTTP──▶ Starlette API (main.py, schemas.py)
                                   │
                    ┌──────────────┼───────────────┐
               service.py      planner.py       store.py (SQLite)
@@ -23,6 +23,14 @@ For each AS, follow longest-prefix match hop by hop to the victim address. Outco
 
 ## Planner (`planner.py`)
 For each defense, first measure harm with it on every AS except the attacker. Then try AS subsets from size 1 upward and return the smallest that does at least as well. Ties go to the least remaining harm, then the lowest ASNs. Cost grows exponentially with AS count, which is why topologies are capped at 12.
+
+## Pages and endpoints
+Each page is a view of one function, so no page can show a number the engine did
+not produce: `pages.prefix_report` (`/api/prefix`), `pages.as_report`
+(`/api/as/{asn}`), `pages.timeline` (`/api/simulations/{id}/timeline`),
+`pages.benchmark` (`/api/benchmark`) and the bundled back-test results
+(`/api/realdata`, from `backend/data/realdata.json`). Every response is validated
+through a pydantic model in `schemas.py` before it leaves the server.
 
 ## Design choices
 - Defenses configured on the attacker are ignored: a hostile or broken network cannot be relied on.

@@ -1,4 +1,4 @@
-import type { DemoStep, Plan, Run, RunRequest, Topology } from "../types";
+import type { AsReport, BatchResult, BenchmarkData, Comparison, Coverage, DemoStep, Explainer, Gallery, Plan, PrefixReport, Provenance, SearchResult, RealDataBundle, ReplayIndex, ReplayTrace, Run, RunRequest, Scenario, TimelineData, Topology } from "../types";
 
 async function call<T>(url: string, body?: unknown): Promise<T> {
   let res: Response;
@@ -24,3 +24,22 @@ export const getPlan = ({ defenses: _unused, ...scenario }: RunRequest, custom?:
   call<Plan>("/api/plan", withTopology(scenario, custom));
 export const validateTopology = (t: unknown) => call<Topology>("/api/topology/validate", t);
 export const reportUrl = (id: number) => `/api/simulations/${id}/report.md`;
+export const reportJsonUrl = (id: number) => `/api/simulations/${id}/report.json`;
+export const playbookUrl = (id: number) => `/api/simulations/${id}/playbook.txt`;
+
+export const getPrefix = (prefix: string) =>
+  call<PrefixReport>(`/api/prefix?prefix=${encodeURIComponent(prefix)}`);
+export const getAs = (asn: number) => call<AsReport>(`/api/as/${asn}`);
+export const getTimeline = (id: number) => call<TimelineData>(`/api/simulations/${id}/timeline`);
+export const getRealData = () => call<RealDataBundle>("/api/realdata");
+export const getBenchmark = () => call<BenchmarkData>("/api/benchmark");
+export const getScenarios = () => call<Scenario[]>("/api/scenarios");
+export const getReplays = () => call<ReplayIndex>("/api/replay");
+export const getReplay = (id: string) => call<ReplayTrace>(`/api/replay/${id}`);
+export const getAttacks = () => call<Gallery>("/api/attacks");
+export const getExplainer = () => call<Explainer>("/api/explainer");
+export const getCoverage = () => call<Coverage>("/api/coverage");
+export const getDefenses = () => call<Comparison>("/api/defenses");
+export const getProvenance = () => call<Provenance>("/api/provenance");
+export const search = (q: string) => call<SearchResult>(`/api/search?q=${encodeURIComponent(q)}`);
+export const postBatch = (prefixes: string[]) => call<BatchResult>("/api/batch", { prefixes });

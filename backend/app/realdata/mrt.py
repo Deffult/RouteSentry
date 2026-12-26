@@ -224,8 +224,9 @@ def records(path: str) -> Iterator[Record]:
             body = fh.read(length)
             if len(body) < length:
                 return
-            if mtype == BGP4MP_ET:  # extra 4-byte microsecond field
+            if mtype == BGP4MP_ET:  # same record plus a 4-byte microsecond field
                 body = body[4:]
+                mtype = BGP4MP
             try:
                 yield from _one(ts, mtype, subtype, body, peers)
             except (ValueError, IndexError, struct.error):

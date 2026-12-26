@@ -64,8 +64,17 @@ ul { margin: 4px 0 10px; padding-left: 20px; }
 textarea { width: 100%; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
 .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 code { color: var(--accent); }
+code.sig { margin-right: .4rem; }
+.pipeline li { margin: .2rem 0; }
 @media (max-width: 860px) {
   .lab, .lab.network { grid-template-columns: minmax(0, 1fr); }
   .graph { height: 320px; }
   .matrix { font-size: 11px; } .matrix th, .matrix td { padding: 3px; }
 }
+
+.foot { padding: 0 20px 30px; color: #93a4c0; font-size: 12px; }
+.row input { background: #0f1726; border: 1px solid #26344d; color: #e8eef8;
+  border-radius: 8px; padding: 6px 10px; min-width: 220px; font-size: 13px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+
+button.link { margin-right: 8px; }

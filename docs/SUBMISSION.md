@@ -11,6 +11,12 @@ RouteSentry is an isolated BGP security lab. Pick one of five attacks and watch 
 ## Why it matters
 Operators cannot safely experiment with hijacks on the real Internet, and it is hard to see why a defense that stops one attack does nothing against the next. RouteSentry makes that visible in a few clicks. The scope is education and experimentation, not production monitoring.
 
+## What it is now
+Eight pages over one engine: the attack lab, the defense planner, an incident
+timeline, the real-data results, a benchmark page, a prefix lookup, an AS
+relationship explorer and a topology editor. Every page reads a typed endpoint,
+so no page can show a number the simulator did not produce.
+
 ## How we built it
 - A deterministic Gao-Rexford BGP simulator in Python, with per-neighbour routing tables and withdrawals.
 - RFC 6811 origin validation, ASPA path verification (IETF draft) and RFC 9234 OTC.

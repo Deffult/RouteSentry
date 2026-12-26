@@ -1,0 +1,1091 @@
+{
+ "generated_at": "2026-12-26T17:39:14Z",
+ "method": "python -m app.realdata, then scripts/bundle_realdata.py",
+ "sources": [
+  "RouteViews MRT archives (archive.routeviews.org)",
+  "CAIDA AS-relationship datasets (publicdata.caida.org)",
+  "RIPE NCC RIS case study, 2008 YouTube hijack",
+  "Cloudflare analysis, 2019 Verizon / Allegheny leak",
+  "APNIC / MANRS analysis, 2021 Vodafone Idea mis-origination"
+ ],
+ "incidents": [
+  {
+   "id": "youtube-2008",
+   "title": "Pakistan Telecom hijacks YouTube's 208.65.153.0/24",
+   "source": "https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/",
+   "attacker": 17557,
+   "expected": "subprefix_hijack",
+   "note": "RIPE NCC RIS: AS17557 announced the /24 at 18:47 UTC, withdrawn 21:01.",
+   "window": [
+    "2008-02-24T16:00:00Z",
+    "2008-02-24T22:00:00Z"
+   ],
+   "control": [
+    "2008-02-17T16:00:00Z",
+    "2008-02-17T22:00:00Z"
+   ],
+   "announcements": 332359,
+   "control_announcements": 367403,
+   "watchlist_size": 1,
+   "detected": true,
+   "attributed": true,
+   "class": "subprefix_hijack",
+   "class_matches": true,
+   "first_alarm": "2008-02-24T18:47:57Z",
+   "risk_score": 93,
+   "incident_count": 940,
+   "control_incident_count": 911,
+   "control_alarms_on_watchlist": 0,
+   "rank_by_blast": 21,
+   "rank_by_risk": 21,
+   "top_incidents": [
+    {
+     "rank": 1,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 1727,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "205.107.84.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203873548,
+     "last_ts": 1203876262,
+     "sample_path": [
+      6939,
+      3549,
+      209,
+      721,
+      5976,
+      1727
+     ]
+    },
+    {
+     "rank": 2,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 1790,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "205.160.202.0/23"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203888749,
+     "last_ts": 1203888982,
+     "sample_path": [
+      13237,
+      3320,
+      1239,
+      1790
+     ]
+    },
+    {
+     "rank": 3,
+     "kind": "forged_origin_subprefix",
+     "suspect_asn": 3216,
+     "blast_radius": 2,
+     "prefixes_sample": [
+      "91.103.56.0/24",
+      "91.103.57.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203872652,
+     "last_ts": 1203872735,
+     "sample_path": [
+      3561,
+      3549,
+      3216,
+      12297,
+      41965
+     ]
+    },
+    {
+     "rank": 4,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 3328,
+     "blast_radius": 4,
+     "prefixes_sample": [
+      "193.19.232.0/24",
+      "193.19.233.0/24",
+      "193.19.234.0/24",
+      "193.19.235.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203871949,
+     "last_ts": 1203874201,
+     "sample_path": [
+      1221,
+      4637,
+      3491,
+      6762,
+      8452,
+      3328
+     ]
+    },
+    {
+     "rank": 5,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 3944,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "198.32.7.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203874201,
+     "last_ts": 1203889229,
+     "sample_path": [
+      1280,
+      6939,
+      16668,
+      3944
+     ]
+    },
+    {
+     "rank": 6,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 4021,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "198.220.130.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203875636,
+     "last_ts": 1203887556,
+     "sample_path": [
+      1280,
+      6461,
+      209,
+      721,
+      27064,
+      6045,
+      4021
+     ]
+    },
+    {
+     "rank": 7,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 5237,
+     "blast_radius": 8,
+     "prefixes_sample": [
+      "205.105.176.0/20",
+      "205.65.132.0/22",
+      "205.68.0.0/20",
+      "205.68.192.0/20",
+      "205.68.224.0/20",
+      "205.91.64.0/24",
+      "205.95.195.0/24",
+      "205.95.196.0/23"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203872914,
+     "last_ts": 1203890067,
+     "sample_path": [
+      3303,
+      3549,
+      27065,
+      1733,
+      5237
+     ]
+    },
+    {
+     "rank": 8,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 5655,
+     "blast_radius": 2,
+     "prefixes_sample": [
+      "207.167.128.0/19",
+      "209.232.168.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203872910,
+     "last_ts": 1203877897,
+     "sample_path": [
+      1280,
+      209,
+      5655
+     ]
+    },
+    {
+     "rank": 9,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 5868,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "214.15.144.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203884326,
+     "last_ts": 1203885861,
+     "sample_path": [
+      13237,
+      3549,
+      27065,
+      27044,
+      5868
+     ]
+    },
+    {
+     "rank": 10,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 5963,
+     "blast_radius": 3,
+     "prefixes_sample": [
+      "214.15.53.0/24",
+      "214.15.55.0/24",
+      "214.43.86.0/24"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203872422,
+     "last_ts": 1203889162,
+     "sample_path": [
+      5056,
+      209,
+      721,
+      27064,
+      6045,
+      5963
+     ]
+    },
+    {
+     "rank": 11,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 6057,
+     "blast_radius": 8,
+     "prefixes_sample": [
+      "190.133.0.0/16",
+      "190.133.176.0/20",
+      "190.133.208.0/20",
+      "190.133.240.0/20",
+      "190.134.0.0/16",
+      "190.134.144.0/20",
+      "190.135.0.0/16",
+      "190.135.128.0/20"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203872160,
+     "last_ts": 1203888660,
+     "sample_path": [
+      8001,
+      3257,
+      12956,
+      6057
+     ]
+    },
+    {
+     "rank": 12,
+     "kind": "subprefix_hijack",
+     "suspect_asn": 6395,
+     "blast_radius": 1,
+     "prefixes_sample": [
+      "209.33.48.0/23"
+     ],
+     "risk_score": 93,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1203878064,
+     "last_ts": 1203880670,
+     "sample_path": [
+      3561,
+      3356,
+      6395
+     ]
+    }
+   ],
+   "watchlist_sample": [
+    "208.65.153.0/24"
+   ]
+  },
+  {
+   "id": "verizon-leak-2019",
+   "title": "Allegheny Technologies leak through Verizon (AS701)",
+   "source": "https://blog.cloudflare.com/the-deep-dive-into-how-verizon-and-a-bgp-optimizer-knocked-large-parts-of-the-internet-offline-monday/",
+   "attacker": 396531,
+   "expected": "route_leak",
+   "note": "Cloudflare: AS396531 re-announced routes learned from AS701 to other providers.",
+   "window": [
+    "2019-06-24T10:00:00Z",
+    "2019-06-24T11:00:00Z"
+   ],
+   "control": [
+    "2019-06-11T10:00:00Z",
+    "2019-06-11T11:00:00Z"
+   ],
+   "announcements": 666717,
+   "control_announcements": 674780,
+   "watchlist_size": 64367,
+   "detected": true,
+   "attributed": true,
+   "class": "route_leak",
+   "class_matches": true,
+   "first_alarm": "2019-06-24T10:34:21Z",
+   "risk_score": 80,
+   "incident_count": 619,
+   "control_incident_count": 1455,
+   "control_alarms_on_watchlist": 41,
+   "rank_by_blast": 1,
+   "rank_by_risk": 91,
+   "top_incidents": [
+    {
+     "rank": 1,
+     "kind": "route_leak",
+     "suspect_asn": 396531,
+     "blast_radius": 64034,
+     "prefixes_sample": [
+      "1.0.0.0/24",
+      "1.1.1.0/24",
+      "1.1.8.0/24",
+      "1.180.0.0/14",
+      "1.192.0.0/13",
+      "1.204.0.0/14",
+      "1.225.167.0/24",
+      "1.225.197.0/24"
+     ],
+     "risk_score": 80,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1561372461,
+     "last_ts": 1561373841,
+     "sample_path": [
+      6939,
+      701,
+      396531,
+      33154,
+      174,
+      54994
+     ]
+    },
+    {
+     "rank": 2,
+     "kind": "route_leak",
+     "suspect_asn": 20130,
+     "blast_radius": 13828,
+     "prefixes_sample": [
+      "1.119.192.0/21",
+      "1.119.200.0/22",
+      "1.22.90.0/24",
+      "1.22.93.0/24",
+      "1.23.104.0/24",
+      "1.23.204.0/24",
+      "1.23.50.0/24",
+      "1.34.34.0/24"
+     ],
+     "risk_score": 51,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1561370400,
+     "last_ts": 1561373996,
+     "sample_path": [
+      54728,
+      20130,
+      6939,
+      3356,
+      30962,
+      41108,
+      39083,
+      203638,
+      39083
+     ]
+    },
+    {
+     "rank": 3,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 57463,
+     "blast_radius": 2228,
+     "prefixes_sample": [
+      "1.23.104.0/24",
+      "1.23.204.0/24",
+      "1.23.50.0/24",
+      "101.0.43.0/24",
+      "101.51.56.0/24",
+      "101.99.12.0/22",
+      "101.99.12.0/23",
+      "101.99.12.0/24"
+     ],
+     "risk_score": 61,
+     "severity": "high",
+     "confidence": "high",
+     "first_ts": 1561370453,
+     "last_ts": 1561373983,
+     "sample_path": [
+      57463,
+      6762,
+      5511,
+      49666,
+      12880,
+      58224
+     ]
+    },
+    {
+     "rank": 4,
+     "kind": "route_leak",
+     "suspect_asn": 3491,
+     "blast_radius": 1502,
+     "prefixes_sample": [
+      "1.0.7.0/24",
+      "1.22.90.0/24",
+      "1.22.93.0/24",
+      "1.23.104.0/24",
+      "1.23.204.0/24",
+      "1.23.50.0/24",
+      "101.0.43.0/24",
+      "101.0.61.0/24"
+     ],
+     "risk_score": 80,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1561370400,
+     "last_ts": 1561373984,
+     "sample_path": [
+      852,
+      3491,
+      9498,
+      132137
+     ]
+    },
+    {
+     "rank": 5,
+     "kind": "route_leak",
+     "suspect_asn": 49666,
+     "blast_radius": 1237,
+     "prefixes_sample": [
+      "103.126.4.0/24",
+      "103.126.5.0/24",
+      "103.216.160.0/24",
+      "109.122.192.0/22",
+      "109.122.196.0/22",
+      "109.122.201.0/24",
+      "109.122.202.0/24",
+      "109.122.203.0/24"
+     ],
+     "risk_score": 80,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1561370400,
+     "last_ts": 1561373990,
+     "sample_path": [
+      20912,
+      174,
+      5511,
+      49666,
+      12880,
+      58224
+     ]
+    },
+    {
+     "rank": 6,
+     "kind": "route_leak",
+     "suspect_asn": 3910,
+     "blast_radius": 916,
+     "prefixes_sample": [
+      "1.22.90.0/24",
+      "1.22.93.0/24",
+      "101.0.43.0/24",
+      "101.51.56.0/24",
+      "102.129.67.0/24",
+      "102.129.68.0/24",
+      "102.129.72.0/24",
+      "102.129.73.0/24"
+     ],
+     "risk_score": 64,
+     "severity": "high",
+     "confidence": "high",
+     "first_ts": 1561370453,
+     "last_ts": 1561373991,
+     "sample_path": [
+      3561,
+      3910,
+      9498,
+      10075,
+      58689,
+      135615
+     ]
+    },
+    {
+     "rank": 7,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 50384,
+     "blast_radius": 212,
+     "prefixes_sample": [
+      "109.163.192.0/24",
+      "109.238.160.0/20",
+      "109.238.160.0/22",
+      "109.238.164.0/22",
+      "109.238.168.0/22",
+      "109.238.172.0/22",
+      "109.239.32.0/23",
+      "109.239.34.0/23"
+     ],
+     "risk_score": 79,
+     "severity": "high",
+     "confidence": "medium",
+     "first_ts": 1561370480,
+     "last_ts": 1561373635,
+     "sample_path": [
+      6939,
+      50384,
+      208992
+     ]
+    },
+    {
+     "rank": 8,
+     "kind": "route_leak",
+     "suspect_asn": 17408,
+     "blast_radius": 191,
+     "prefixes_sample": [
+      "103.109.144.0/24",
+      "103.109.16.0/24",
+      "103.117.252.0/24",
+      "103.13.188.0/22",
+      "103.239.166.0/23",
+      "103.48.172.0/24",
+      "103.76.232.0/24",
+      "103.76.234.0/24"
+     ],
+     "risk_score": 51,
+     "severity": "medium",
+     "confidence": "medium",
+     "first_ts": 1561372595,
+     "last_ts": 1561372725,
+     "sample_path": [
+      54728,
+      20130,
+      6939,
+      10133,
+      17408,
+      703,
+      30337
+     ]
+    },
+    {
+     "rank": 9,
+     "kind": "route_leak",
+     "suspect_asn": 29791,
+     "blast_radius": 168,
+     "prefixes_sample": [
+      "103.127.239.0/24",
+      "104.219.240.0/24",
+      "104.243.212.0/22",
+      "104.243.221.0/24",
+      "12.22.152.0/22",
+      "139.180.228.0/22",
+      "141.98.219.0/24",
+      "142.147.107.0/24"
+     ],
+     "risk_score": 66,
+     "severity": "high",
+     "confidence": "medium",
+     "first_ts": 1561370518,
+     "last_ts": 1561373559,
+     "sample_path": [
+      49788,
+      12552,
+      29791,
+      30282,
+      198605,
+      198621
+     ]
+    },
+    {
+     "rank": 10,
+     "kind": "route_leak",
+     "suspect_asn": 205540,
+     "blast_radius": 138,
+     "prefixes_sample": [
+      "128.140.240.0/24",
+      "128.140.254.0/24",
+      "128.65.32.0/21",
+      "151.236.109.0/24",
+      "178.163.224.0/19",
+      "178.172.254.0/24",
+      "185.158.216.0/22",
+      "185.179.82.0/23"
+     ],
+     "risk_score": 75,
+     "severity": "high",
+     "confidence": "medium",
+     "first_ts": 1561370452,
+     "last_ts": 1561373712,
+     "sample_path": [
+      57866,
+      3491,
+      6762,
+      3216,
+      205540,
+      60280,
+      12406,
+      42772,
+      20852
+     ]
+    },
+    {
+     "rank": 11,
+     "kind": "route_leak",
+     "suspect_asn": 3356,
+     "blast_radius": 134,
+     "prefixes_sample": [
+      "105.154.64.0/21",
+      "105.154.72.0/21",
+      "105.155.144.0/21",
+      "105.156.104.0/21",
+      "110.4.128.0/17",
+      "110.5.0.0/18",
+      "118.243.0.0/16",
+      "121.1.128.0/17"
+     ],
+     "risk_score": 57,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1561370453,
+     "last_ts": 1561373953,
+     "sample_path": [
+      2497,
+      3356,
+      3910,
+      721,
+      27065,
+      27046
+     ]
+    },
+    {
+     "rank": 12,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 6762,
+     "blast_radius": 129,
+     "prefixes_sample": [
+      "103.110.64.0/24",
+      "103.110.65.0/24",
+      "103.110.78.0/24",
+      "103.110.79.0/24",
+      "103.111.120.0/22",
+      "103.111.120.0/24",
+      "103.111.121.0/24",
+      "103.111.122.0/24"
+     ],
+     "risk_score": 80,
+     "severity": "critical",
+     "confidence": "medium",
+     "first_ts": 1561370481,
+     "last_ts": 1561373960,
+     "sample_path": [
+      1403,
+      6453,
+      6762,
+      42020,
+      29099
+     ]
+    }
+   ],
+   "watchlist_sample": [
+    "1.0.0.0/24",
+    "1.1.1.0/24",
+    "1.1.8.0/24",
+    "1.180.0.0/14",
+    "1.192.0.0/13",
+    "1.192.192.0/23",
+    "1.192.194.0/23",
+    "1.204.0.0/14"
+   ]
+  },
+  {
+   "id": "vodafone-2021",
+   "title": "Vodafone Idea (AS55410) originates 31,000 prefixes it does not own",
+   "source": "https://blog.apnic.net/2021/04/26/a-major-bgp-route-leak-by-as55410/",
+   "attacker": 55410,
+   "expected": "origin_hijack",
+   "note": "APNIC/MANRS: from about 13:48 UTC, AS55410 originated 31,000+ routes that were not theirs.",
+   "window": [
+    "2021-04-16T13:30:00Z",
+    "2021-04-16T15:00:00Z"
+   ],
+   "control": [
+    "2021-04-09T13:30:00Z",
+    "2021-04-09T15:00:00Z"
+   ],
+   "announcements": 2274406,
+   "control_announcements": 568931,
+   "watchlist_size": 33848,
+   "detected": true,
+   "attributed": true,
+   "class": "origin_hijack",
+   "class_matches": true,
+   "first_alarm": "2021-04-16T13:48:58Z",
+   "risk_score": 80,
+   "incident_count": 1927,
+   "control_incident_count": 1080,
+   "control_alarms_on_watchlist": 52,
+   "rank_by_blast": 1,
+   "rank_by_risk": 67,
+   "top_incidents": [
+    {
+     "rank": 1,
+     "kind": "origin_hijack",
+     "suspect_asn": 55410,
+     "blast_radius": 32842,
+     "prefixes_sample": [
+      "1.10.145.0/24",
+      "1.10.146.0/24",
+      "1.10.147.0/24",
+      "1.10.148.0/24",
+      "1.10.149.0/24",
+      "1.10.156.0/24",
+      "1.10.157.0/24",
+      "1.10.158.0/24"
+     ],
+     "risk_score": 80,
+     "severity": "critical",
+     "confidence": "high",
+     "first_ts": 1618580938,
+     "last_ts": 1618585179,
+     "sample_path": [
+      6939,
+      9498,
+      55410
+     ]
+    },
+    {
+     "rank": 2,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 57463,
+     "blast_radius": 24677,
+     "prefixes_sample": [
+      "1.0.64.0/18",
+      "1.1.100.0/24",
+      "1.1.101.0/24",
+      "1.1.102.0/24",
+      "1.1.103.0/24",
+      "1.1.104.0/24",
+      "1.1.105.0/24",
+      "1.1.106.0/24"
+     ],
+     "risk_score": 66,
+     "severity": "high",
+     "confidence": "high",
+     "first_ts": 1618579801,
+     "last_ts": 1618585177,
+     "sample_path": [
+      57463,
+      53087,
+      270369
+     ]
+    },
+    {
+     "rank": 3,
+     "kind": "route_leak",
+     "suspect_asn": 3257,
+     "blast_radius": 12821,
+     "prefixes_sample": [
+      "1.186.254.0/24",
+      "1.187.80.0/22",
+      "1.187.84.0/22",
+      "1.187.88.0/22",
+      "1.187.92.0/22",
+      "1.22.100.0/24",
+      "1.22.101.0/24",
+      "1.22.102.0/24"
+     ],
+     "risk_score": 51,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1618579801,
+     "last_ts": 1618585198,
+     "sample_path": [
+      286,
+      3257,
+      12956,
+      262202,
+      263831
+     ]
+    },
+    {
+     "rank": 4,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 14315,
+     "blast_radius": 12702,
+     "prefixes_sample": [
+      "1.10.173.0/24",
+      "1.10.207.0/24",
+      "1.10.210.0/24",
+      "1.10.219.0/24",
+      "1.10.246.0/24",
+      "1.10.249.0/24",
+      "1.10.250.0/24",
+      "1.10.253.0/24"
+     ],
+     "risk_score": 56,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1618579801,
+     "last_ts": 1618585196,
+     "sample_path": [
+      53767,
+      14315,
+      6453,
+      3356,
+      13904
+     ]
+    },
+    {
+     "rank": 5,
+     "kind": "route_leak",
+     "suspect_asn": 3356,
+     "blast_radius": 4530,
+     "prefixes_sample": [
+      "1.22.125.0/24",
+      "1.22.126.0/24",
+      "1.22.13.0/24",
+      "1.22.152.0/24",
+      "1.22.154.0/24",
+      "1.22.16.0/23",
+      "1.22.172.0/24",
+      "1.22.18.0/23"
+     ],
+     "risk_score": 72,
+     "severity": "high",
+     "confidence": "high",
+     "first_ts": 1618579800,
+     "last_ts": 1618585196,
+     "sample_path": [
+      1299,
+      3356,
+      209,
+      721,
+      27064,
+      5972
+     ]
+    },
+    {
+     "rank": 6,
+     "kind": "route_leak",
+     "suspect_asn": 367,
+     "blast_radius": 2716,
+     "prefixes_sample": [
+      "128.160.128.0/17",
+      "128.160.174.0/24",
+      "128.190.0.0/16",
+      "128.190.239.0/24",
+      "128.190.90.0/23",
+      "128.190.92.0/22",
+      "128.190.96.0/23",
+      "128.202.0.0/16"
+     ],
+     "risk_score": 74,
+     "severity": "high",
+     "confidence": "high",
+     "first_ts": 1618579830,
+     "last_ts": 1618585088,
+     "sample_path": [
+      3130,
+      1239,
+      3356,
+      209,
+      721,
+      27064,
+      367,
+      1541
+     ]
+    },
+    {
+     "rank": 7,
+     "kind": "forged_origin_hijack",
+     "suspect_asn": 18106,
+     "blast_radius": 2351,
+     "prefixes_sample": [
+      "1.11.92.0/23",
+      "1.11.94.0/24",
+      "1.16.0.0/18",
+      "1.18.119.0/24",
+      "1.18.132.0/24",
+      "1.224.180.0/24",
+      "1.241.251.0/24",
+      "102.222.7.0/24"
+     ],
+     "risk_score": 56,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1618579801,
+     "last_ts": 1618585131,
+     "sample_path": [
+      18106,
+      5413,
+      12654
+     ]
+    },
+    {
+     "rank": 8,
+     "kind": "route_leak",
+     "suspect_asn": 137557,
+     "blast_radius": 2022,
+     "prefixes_sample": [
+      "1.6.219.0/24",
+      "1.7.178.0/24",
+      "102.131.58.0/24",
+      "102.131.59.0/24",
+      "102.177.88.0/24",
+      "102.177.89.0/24",
+      "102.177.90.0/24",
+      "102.220.82.0/24"
+     ],
+     "risk_score": 51,
+     "severity": "medium",
+     "confidence": "high",
+     "first_ts": 1618579825,
+     "last_ts": 1618585198,
+     "sample_path": [
+      23673,
+      55329,
+      137557,
+      4809,
+      4637,
+      3356,
+      267055,
+      270772
+     ]
+    },
+    {
+     "rank": 9,
+     "kind": "unexpected_more_specific",
+     "suspect_asn": 37457,
+     "blast_radius": 1543,
+     "prefixes_sample": [
+      "105.184.1.0/24",
+      "105.184.10.0/24",
+      "105.184.100.0/24",
+      "105.184.101.0/24",
+      "105.184.102.0/24",
+      "105.184.103.0/24",
+      "105.184.104.0/24",
+      "105.184.105.0/24"
+     ],
+     "risk_score": 21,
+     "severity": "low",
+     "confidence": "medium",
+     "first_ts": 1618583733,
+     "last_ts": 1618585089,
+     "sample_path": [
+      2905,
+      37457
+     ]
+    },
+    {
+     "rank": 10,
+     "kind": "route_leak",
+     "suspect_asn": 575,
+     "blast_radius": 1238,
+     "prefixes_sample": [
+      "132.100.0.0/16",
+      "132.100.241.0/24",
+      "132.100.242.0/24",
+      "132.100.253.0/24",
+      "132.100.40.0/21",
+      "132.100.48.0/21",
+      "132.101.0.0/16",
+      "132.101.12.0/24"
+     ],
+     "risk_score": 69,
+     "severity": "high",
+     "confidence": "medium",
+     "first_ts": 1618580357,
+     "last_ts": 1618585187,
+     "sample_path": [
+      3741,
+      3356,
+      209,
+      721,
+      27064,
+      367,
+      575,
+      306,
+      348
+     ]
+    },
+    {
+     "rank": 11,
+     "kind": "route_leak",
+     "suspect_asn": 22394,
+     "blast_radius": 952,
+     "prefixes_sample": [
+      "155.146.0.0/20",
+      "155.146.112.0/20",
+      "155.146.128.0/20",
+      "155.146.144.0/20",
+      "155.146.16.0/20",
+      "155.146.32.0/20",
+      "155.146.48.0/20",
+      "155.146.64.0/20"
+     ],
+     "risk_score": 70,
+     "severity": "high",
+     "confidence": "medium",
+     "first_ts": 1618582654,
+     "last_ts": 1618585181,
+     "sample_path": [
+      1221,
+      4637,
+      701,
+      22394,
+      6167,
+      22394
+     ]
+    },
+    {
+     "rank": 12,
+     "kind": "route_leak",
+     "suspect_asn": 29791,
+     "blast_radius": 669,
+     "prefixes_sample": [
+      "104.193.29.0/24",
+      "104.207.178.0/24",
+      "104.207.179.0/24",
+      "104.207.184.0/24",
+      "104.244.36.0/24",
+      "104.36.32.0/24",
+      "104.37.120.0/21",
+      "107.150.136.0/21"
+     ],
+     "risk_score": 55,
+     "severity": "medium",
+     "confidence": "medium",
+     "first_ts": 1618580726,
+     "last_ts": 1618585108,
+     "sample_path": [
+      20130,
+      6939,
+      29791,
+      12179,
+      19133
+     ]
+    }
+   ],
+   "watchlist_sample": [
+    "1.10.145.0/24",
+    "1.10.146.0/24",
+    "1.10.147.0/24",
+    "1.10.148.0/24",
+    "1.10.149.0/24",
+    "1.10.156.0/24",
+    "1.10.157.0/24",
+    "1.10.158.0/24"
+   ]
+  }
+ ]
+}

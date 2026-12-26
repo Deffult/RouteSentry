@@ -16,9 +16,12 @@ measured against incidents other people documented.
 |---|---|---|---|---|
 | 2008 Pakistan Telecom / YouTube hijack (AS17557, 208.65.153.0/24) | yes | AS17557 | sub-prefix hijack | 57 s after the announcement |
 | 2019 Verizon / Allegheny Technologies leak (AS396531) | yes | AS396531 | route leak | 29 min after the first leaked path |
+| 2021 Vodafone Idea mis-origination (AS55410, 33,848 prefixes) | yes | AS55410 | origin hijack | 58 s after the documented start |
 
 Inputs are RouteViews MRT archives, CAIDA AS relationships and the published
-write-ups; none of it is produced by this project. The same page reports the
+write-ups; none of it is produced by this project. The 2021 case also found a real
+bug: RouteViews switched to the extended-timestamp MRT dialect that year and the
+reader was silently dropping those records. The same page reports the
 false-positive numbers and the two things the measurement showed were wrong
 (ranking by novelty instead of blast radius, and an alarm volume no operator
 could work through): [docs/REAL_DATA.md](docs/REAL_DATA.md).
@@ -33,12 +36,23 @@ python -m app.realdata --cache ../data-cache             # the numbers above
 
 ## What it does
 
-| | |
+Eight pages, all served by the same engine:
+
+| Page | What it answers |
 |---|---|
 | **Attack Lab** | Five attacks (origin, sub-prefix, forged-origin, forged-origin sub-prefix, route leak), replayed round by round with per-AS forwarding paths: delivered, intercepted or hijacked. |
-| **Explainable detection** | Correlates RPKI, baseline and AS-relationship evidence into one incident, with a risk score you can add up yourself. |
-| **Defense Planner** | Exhaustively searches for the fewest ASes where ROV (RFC 6811), ASPA (IETF draft) or Only-To-Customer (RFC 9234) contain the attack, and shows an attack × defense matrix. |
-| **Your own network** | Edit the topology and ROAs as JSON (up to 12 ASes), validated server-side. |
+| **Defense Planner** | The fewest ASes where ROV (RFC 6811), ASPA (IETF draft) or Only-To-Customer (RFC 9234) contain the attack, plus an attack x defense matrix. Checked against brute force over every subset. |
+| **Timeline** | One incident's propagation round by round: who changed their route, how many are harmed, when the alert fired. |
+| **Replay** | A documented incident stepped through from the real archive: which origins were announcing the prefixes, how many collectors saw them, minute by minute. |
+| **Real data** | The detector run over archived Internet announcements, judged against two incidents other people documented, with the sources and the incidents it raised. |
+| **Benchmark** | The before/after numbers: detection, first-alarm time, both rankings, and the alarm volume against a quiet control window. |
+| **Prefix lookup** | For any documentation prefix: who originates it, which ROA covers it, its ROV state, and what RPKI would and would not stop here. |
+| **AS explorer** | For any AS in the lab: providers, customers, peers, what it originates, what it can reach. |
+| **Network** | Edit the topology and ROAs as JSON (up to 12 ASes), validated server-side. |
+
+Every number on a page comes from an endpoint (`/api/prefix`, `/api/as/{asn}`,
+`/api/simulations/{id}/timeline`, `/api/realdata`, `/api/benchmark`), each with a
+typed response model and tests. No page computes a number of its own.
 
 ![Defense Planner](docs/images/defense-planner.png)
 
@@ -107,7 +121,15 @@ Detection was measured over every valid attacker and victim pair; see [docs/EVAL
 | `GET /api/demo` | Guided demo steps |
 | `POST /api/simulations` | `{anomaly, attacker, victim_prefix, defenses?, topology?}` |
 | `GET /api/simulations/{id}` | Stored run (the latest 200 are kept) |
-| `GET /api/simulations/{id}/report.md` | Markdown incident report |
+| `GET /api/simulations/{id}/report.md` | Markdown incident report, with provenance |
+| `GET /api/simulations/{id}/report.json` | The run record plus provenance (engine version, topology fingerprint) |
+| `GET /api/simulations/{id}/playbook.txt` | Operator playbook: prefixes, suspect, filter in Cisco and Junos syntax |
+| `GET /api/simulations/{id}/timeline` | Round-by-round timeline for the Timeline page |
+| `GET /api/prefix?prefix=...` | Prefix lookup: owner, ROA, ROV state |
+| `GET /api/as/{asn}` | AS relationships and reachability |
+| `GET /api/realdata` and `/api/benchmark` | The bundled back-test results and the before/after table |
+| `GET /api/replay` · `GET /api/replay/{id}` | The bundled replay traces and one trace, step by step |
+| `GET /api/scenarios` | The named scenarios behind the permalinks |
 | `POST /api/plan` | `{anomaly, attacker, victim_prefix, topology?}` |
 
 `anomaly` is one of `none`, `origin_hijack`, `subprefix_hijack`, `forged_origin_hijack`, `forged_origin_subprefix`, `route_leak`. `defenses` looks like `{"rov": [64516], "aspa": [], "otc": []}`.

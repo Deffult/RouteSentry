@@ -1,9 +1,41 @@
-"""Markdown incident report for a stored run."""
+"""Markdown incident report and operator playbook for a stored run."""
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+
+from . import __version__
+
+
+def provenance(run: dict) -> dict:
+    """Everything a reader needs to reproduce or distrust this report."""
+    topology = run.get("topology") or {}
+    canonical = json.dumps(topology, sort_keys=True, separators=(",", ":"))
+    return {
+        "engine_version": __version__,
+        "run_id": run.get("id"),
+        "generated_at": datetime.now(tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "topology_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
+        "topology_asns": len(topology.get("asns", [])),
+        "scenario": {k: run[k] for k in ("anomaly", "attacker", "victim_prefix")},
+        "defenses": run.get("defenses", {}),
+        "target_address": run.get("target_address"),
+        "simulator": "deterministic AS-level Gao-Rexford model; no randomness, no clock",
+        "limits": "lab model only: private ASNs, documentation prefixes, no live feeds",
+    }
 
 
 def markdown_report(run: dict) -> str:
+    prov = provenance(run)
     lines = [f"# RouteSentry incident report: run #{run['id']}", "",
              "> Isolated lab simulation. Private ASNs and documentation prefixes only.", "",
+             "## Provenance", "",
+             f"- Engine version: `{prov['engine_version']}`",
+             f"- Generated: {prov['generated_at']}",
+             f"- Topology: {prov['topology_asns']} ASes, sha256 `{prov['topology_sha256']}`",
+             f"- Simulator: {prov['simulator']}",
+             f"- Limits: {prov['limits']}", "",
              "## Scenario", "",
              f"- Attack: `{run['anomaly']}`",
              f"- Victim prefix: `{run['victim_prefix']}` (origin AS{run['victim_origin']})"]

@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-26T17:52:06+00:00",
+  "machine": {
+    "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "cpu": "x86_64, 1 cores",
+    "python": "3.10.12"
+  },
+  "runs": [
+    {
+      "id": "replay-2008",
+      "note": "replay trace built from the 2008 window files",
+      "command": "/tmp/rs/routesentry/backend/.venv/bin/python -m app.realdata --cache /tmp/dc --replay --json youtube-2008",
+      "seconds": 7.9,
+      "measured_at": "2026-12-26T17:47:56+00:00"
+    },
+    {
+      "id": "replay-2021",
+      "note": "replay trace built from the 2021 window files",
+      "command": "/tmp/rs/routesentry/backend/.venv/bin/python -m app.realdata --cache /tmp/dc --replay --json vodafone-2021",
+      "seconds": 60.9,
+      "measured_at": "2026-12-26T17:48:57+00:00"
+    },
+    {
+      "id": "case-2021",
+      "note": "2021 window: baseline from the collector RIB, then the case week scored",
+      "command": "/tmp/rs/routesentry/backend/.venv/bin/python -m app.realdata --cache /tmp/dc --case-only --json vodafone-2021",
+      "seconds": 104.7,
+      "measured_at": "2026-12-26T17:52:06+00:00"
+    },
+    {
+      "id": "lab-suite",
+      "note": "the whole lab test suite",
+      "command": "/tmp/rs/routesentry/backend/.venv/bin/python -m pytest -q",
+      "seconds": 3.4,
+      "measured_at": "2026-12-26T17:49:00+00:00"
+    },
+    {
+      "id": "demo-build",
+      "note": "the single-file offline demo built from the engine",
+      "command": "/tmp/rs/routesentry/backend/.venv/bin/python -m app.demo_build",
+      "seconds": 0.1,
+      "measured_at": "2026-12-26T17:49:00+00:00"
+    }
+  ],
+  "note": "Wall-clock seconds on the machine above. Run this script to reproduce."
+}

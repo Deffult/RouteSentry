@@ -158,3 +158,12 @@ def test_detects_a_hijack_in_a_synthetic_archive(tmp_path):
 def test_observe_collapses_prepends(prefix):
     path = (65001, 65002, 65002, 65002, 65003)
     assert observe.collapse(path) == (65001, 65002, 65003)
+
+
+def test_extended_timestamp_records_are_read(tmp_path):
+    """BGP4MP_ET (type 17) is a BGP4MP record plus a microsecond field."""
+    record = _bgp4mp_update(1003, 65005, "203.0.113.0/24", (65005, 65012))
+    extended = MRT.pack(1003, 17, 4, len(record) - 12 + 4) + b"\x00\x00\x00\x00" + record[12:]
+    path = _write(tmp_path, "et.bz2", extended)
+    (got,) = list(records(path))
+    assert (got.ts, got.peer_as, got.prefix, got.path) == (1003, 65005, "203.0.113.0/24", (65005, 65012))

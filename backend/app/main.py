@@ -17,9 +17,17 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 from .demo import STEPS
+from .pages import as_report, benchmark, prefix_report, replay, replays, timeline
+from .gallery import attacks
+from . import library, spec
+from .batch import analyse as batch_analyse, parse_list
+from .scenarios import SCENARIOS
+from .playbook import playbook
+from .report import provenance
 from .planner import plan
 from .report import markdown_report
-from .schemas import RunIn, ScenarioIn, TopologyIn
+from .realdata import bundle as realdata_bundle
+from .schemas import AsOut, BenchmarkOut, PrefixOut, RunIn, ScenarioIn, TimelineOut, TopologyIn
 from .service import run_scenario
 from .store import Store
 from .topology import DEFAULT
@@ -87,6 +95,58 @@ async def demo(request):
     return JSONResponse(STEPS)
 
 
+async def scenarios(request):
+    return JSONResponse(SCENARIOS)
+
+
+async def attacks_page(request):
+    return JSONResponse(attacks())
+
+
+async def explainer_page(request):
+    return JSONResponse(library.explainer_page())
+
+
+async def coverage_map(request):
+    return JSONResponse(library.coverage_page())
+
+
+async def defenses_page(request):
+    return JSONResponse(library.defenses_page())
+
+
+async def provenance_page_route(request):
+    return JSONResponse(library.provenance_page())
+
+
+async def search_page_route(request):
+    text = request.query_params.get("q", "")
+    try:
+        return JSONResponse(library.search_page(text))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+async def openapi_page(request):
+    return JSONResponse(spec.build(request.app))
+
+
+async def batch_page(request):
+    try:
+        body = await request.json()
+    except Exception as exc:  # noqa: BLE001 - malformed JSON is a refusal
+        raise HTTPException(422, "send JSON: {\"prefixes\": [\"192.0.2.0/24\"]}") from exc
+    raw = body.get("prefixes") if isinstance(body, dict) else None
+    if isinstance(raw, str):
+        raw = parse_list(raw)
+    if not isinstance(raw, list):
+        raise HTTPException(422, "prefixes: a list of prefixes, or one pasted string")
+    try:
+        return JSONResponse(batch_analyse([str(x) for x in raw], DEFAULT))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 async def validate_topology(request):
     body = await read_model(request, TopologyIn)
     return JSONResponse(checked(body.build).to_dict())
@@ -130,6 +190,53 @@ async def get_report(request):
         "content-disposition": f'attachment; filename="routesentry-run-{run["id"]}.md"'})
 
 
+async def realdata_page(request):
+    """The bundled back-test results the real-data and benchmark pages read."""
+    return JSONResponse(realdata_bundle.load())
+
+
+async def benchmark_page(request):
+    return JSONResponse(BenchmarkOut.model_validate(benchmark()).model_dump(by_alias=True))
+
+
+async def prefix_page(request):
+    text = request.query_params.get("prefix", "")
+    if not text:
+        raise HTTPException(422, "prefix: pass ?prefix=192.0.2.0/24")
+    return JSONResponse(PrefixOut.model_validate(
+        checked(prefix_report, DEFAULT, text)).model_dump())
+
+
+async def as_page(request):
+    asn = request.path_params["asn"]
+    return JSONResponse(AsOut.model_validate(checked(as_report, DEFAULT, asn)).model_dump())
+
+
+async def replays_page(request):
+    return JSONResponse(replays())
+
+
+async def replay_page(request):
+    trace_id = request.path_params["trace_id"]
+    return JSONResponse(checked(replay, trace_id))
+
+
+async def run_timeline(request):
+    run = await _load(request)
+    return JSONResponse(TimelineOut.model_validate(timeline(run)).model_dump())
+
+
+async def get_playbook(request):
+    run = await _load(request)
+    return PlainTextResponse(playbook(run), media_type="text/plain; charset=utf-8", headers={
+        "content-disposition": f'attachment; filename="routesentry-playbook-{run["id"]}.txt"'})
+
+
+async def get_report_json(request):
+    run = await _load(request)
+    return JSONResponse(dict(run, provenance=provenance(run)))
+
+
 async def http_error(request, exc):
     return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
@@ -150,10 +257,28 @@ def create_app(db: str | None = None, ui_dir: Path | None = UI_DIR) -> Starlette
         Route("/api/topology", topology),
         Route("/api/topology/validate", validate_topology, methods=["POST"]),
         Route("/api/demo", demo),
+        Route("/api/scenarios", scenarios),
+        Route("/api/attacks", attacks_page),
+        Route("/api/explainer", explainer_page),
+        Route("/api/coverage", coverage_map),
+        Route("/api/defenses", defenses_page),
+        Route("/api/provenance", provenance_page_route),
+        Route("/api/search", search_page_route),
         Route("/api/simulations", simulate, methods=["POST"]),
         Route("/api/simulations/{run_id:int}", get_run),
         Route("/api/simulations/{run_id:int}/report.md", get_report),
+        Route("/api/simulations/{run_id:int}/report.json", get_report_json),
+        Route("/api/simulations/{run_id:int}/playbook.txt", get_playbook),
         Route("/api/plan", make_plan, methods=["POST"]),
+        Route("/api/realdata", realdata_page),
+        Route("/api/replay", replays_page),
+        Route("/api/replay/{trace_id}", replay_page),
+        Route("/api/benchmark", benchmark_page),
+        Route("/api/prefix", prefix_page),
+        Route("/api/batch", batch_page, methods=["POST"]),
+        Route("/openapi.json", openapi_page),
+        Route("/api/as/{asn:int}", as_page),
+        Route("/api/simulations/{run_id:int}/timeline", run_timeline),
         Route("/api/{rest:path}", not_found_api),
     ]
     if ui_dir and (ui_dir / "index.html").is_file():

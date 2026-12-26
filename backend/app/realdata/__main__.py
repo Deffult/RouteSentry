@@ -52,6 +52,21 @@ def incidents(data: str) -> dict[str, Incident]:
             signature=(701, 396531),
             note="Cloudflare: AS396531 re-announced routes learned from AS701 to other providers.",
         ),
+        "vodafone-2021": Incident(
+            id="vodafone-2021",
+            title="Vodafone Idea (AS55410) originates 31,000 prefixes it does not own",
+            source="https://blog.apnic.net/2021/04/26/a-major-bgp-route-leak-by-as55410/",
+            attacker=55410,
+            expected="origin_hijack",
+            window=("2021-04-16T13:30:00Z", "2021-04-16T15:00:00Z"),
+            control=("2021-04-09T13:30:00Z", "2021-04-09T15:00:00Z"),
+            rib=os.path.join(data, "rib-amsix-20210416.bz2"),
+            asrel=os.path.join(data, "caida-2021-04.as-rel2.txt.bz2"),
+            updates=_files(data, "2021/updates.20210416.*.bz2"),
+            control_updates=_files(data, "ctrl2021/updates.20210409.*.bz2"),
+            derive="attacker_origin",
+            note="APNIC/MANRS: from about 13:48 UTC, AS55410 originated 31,000+ routes that were not theirs.",
+        ),
     }
 
 
@@ -63,6 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--list", action="store_true", help="list the incidents")
     parser.add_argument("--case-only", action="store_true", help="skip the control window")
     parser.add_argument("--control-only", action="store_true", help="only the control window")
+    parser.add_argument("--replay", action="store_true", help="build replay traces instead")
     args = parser.parse_args(argv)
 
     available = incidents(args.cache)
@@ -76,6 +92,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"unknown incident {key!r}", file=sys.stderr)
             return 2
         print(f"[{key}] {available[key].title}", file=sys.stderr)
+        if args.replay:
+            from .replay import build as build_replay
+            results.append(build_replay(available[key], args.cache,
+                                        log=lambda m: print(m, file=sys.stderr)))
+            continue
         parts = ("case",) if args.case_only else ("control",) if args.control_only else ("case", "control")
         results.append(run_incident(available[key], args.cache, parts=parts))
     print(dumps(results) if args.json else summary(results))

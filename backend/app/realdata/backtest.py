@@ -57,12 +57,15 @@ class Incident:
     control_updates: list[str]
     prefixes: list[str] = field(default_factory=list)
     signature: tuple[int, int] | None = None  # consecutive AS pair from the write-up
+    derive: str = "signature"  # or "attacker_origin": prefixes the attacker should not originate
     note: str = ""
 
-    def watchlist(self, paths: list[str]) -> set[str]:
-        """Documented prefixes, or the ones the published AS-path signature hits."""
+    def watchlist(self, paths: list[str], baseline=None) -> set[str]:
+        """Documented prefixes, or the ones the published signature hits."""
         if self.prefixes:
             return set(self.prefixes)
+        if self.derive == "attacker_origin":
+            return self._attacker_origin(paths, baseline)
         if not self.signature:
             return set()
         a, b = self.signature
@@ -73,6 +76,17 @@ class Incident:
                 if hops[i] == a and hops[i + 1] == b:
                     found.add(obs.prefix)
                     break
+        return found
+
+    def _attacker_origin(self, paths: list[str], baseline) -> set[str]:
+        """Prefixes the attacker originated that the baseline says belong elsewhere."""
+        found = set()
+        for obs in observe.stream(paths, ts(self.window[0]), ts(self.window[1])):
+            if obs.origin != self.attacker:
+                continue
+            known = baseline.get(obs.prefix) if baseline is not None else None
+            if known is None or self.attacker not in known:
+                found.add(obs.prefix)
         return found
 
 
@@ -88,7 +102,7 @@ def run_incident(inc: Incident, cache_dir: str, log=None, parts=("case", "contro
     log(f"  relationships: {len(rel):,} directed links")
     world = RealWorld(rel, base.peers)
 
-    watch = inc.watchlist(inc.updates)
+    watch = inc.watchlist(inc.updates, base)
     log(f"  documented prefixes: {len(watch)}")
 
     t0 = time.time()

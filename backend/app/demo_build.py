@@ -265,7 +265,7 @@ D.matrix.forEach(row => {
   });
   rows.appendChild(tr);
 });
-const wanted = Number((location.hash.match(/step=(\d+)/) || [])[1] || 1) - 1;
+const wanted = Number((location.hash.match(/step=(\\d+)/) || [])[1] || 1) - 1;
 if (wanted > 0 && wanted < D.steps.length) {
   state.step = wanted;
   document.querySelectorAll(".chip").forEach((c, j) => c.classList.toggle("on", j === wanted));

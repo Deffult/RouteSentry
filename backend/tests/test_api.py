@@ -69,3 +69,46 @@ def test_store_keeps_only_recent_runs(client, monkeypatch):
     monkeypatch.setattr(store_module, "KEEP", 2)
     ids = [client.post("/api/simulations", json={"anomaly": "none"}).json()["id"] for _ in range(4)]
     assert [client.get(f"/api/simulations/{i}").status_code for i in ids] == [404, 404, 200, 200]
+
+
+def test_playbook_names_the_suspect_and_the_prefixes(client):
+    run = client.post("/api/simulations", json={"anomaly": "origin_hijack"}).json()
+    text = client.get(f"/api/simulations/{run['id']}/playbook.txt").text
+    assert "AS64520" in text and "192.0.2.0/24" in text
+    assert "ip as-path access-list" in text and "policy-statement" in text
+    assert "Lab output, not a router configuration" in text
+    assert "attachment" in client.get(f"/api/simulations/{run['id']}/playbook.txt").headers[
+        "content-disposition"]
+
+
+def test_playbook_says_when_there_is_nothing_to_filter(client):
+    run = client.post("/api/simulations", json={"anomaly": "none"}).json()
+    text = client.get(f"/api/simulations/{run['id']}/playbook.txt").text
+    assert "nothing to filter" in text
+
+
+def test_report_json_carries_provenance(client):
+    from app import __version__
+    run = client.post("/api/simulations", json={"anomaly": "origin_hijack"}).json()
+    body = client.get(f"/api/simulations/{run['id']}/report.json").json()
+    prov = body["provenance"]
+    assert prov["engine_version"] == __version__
+    assert prov["run_id"] == run["id"]
+    assert len(prov["topology_sha256"]) == 64
+    assert prov["scenario"]["attacker"] == run["attacker"]
+    assert body["harmed_asns"] == run["harmed_asns"]
+
+
+def test_topology_fingerprint_is_stable_for_the_same_topology(client):
+    a = client.post("/api/simulations", json={"anomaly": "origin_hijack"}).json()
+    b = client.post("/api/simulations", json={"anomaly": "route_leak"}).json()
+    fa = client.get(f"/api/simulations/{a['id']}/report.json").json()["provenance"]
+    fb = client.get(f"/api/simulations/{b['id']}/report.json").json()["provenance"]
+    assert fa["topology_sha256"] == fb["topology_sha256"]
+    assert fa["scenario"] != fb["scenario"]
+
+
+def test_markdown_report_carries_provenance(client):
+    run = client.post("/api/simulations", json={"anomaly": "origin_hijack"}).json()
+    text = client.get(f"/api/simulations/{run['id']}/report.md").text
+    assert "## Provenance" in text and "sha256" in text and "Engine version" in text

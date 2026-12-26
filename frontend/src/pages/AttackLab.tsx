@@ -4,7 +4,7 @@ import NetworkGraph from "../components/NetworkGraph";
 import ScenarioControls from "../components/ScenarioControls";
 import IncidentList from "../components/IncidentList";
 import { ATTACKS, STATUS, asPath, noDefenses } from "../lib/labels";
-import { reportUrl } from "../api/client";
+import { playbookUrl, reportJsonUrl, reportUrl } from "../api/client";
 
 interface Props { topo: Topology; req: RunRequest; setReq: (r: RunRequest) => void; run?: Run; busy: boolean; stale: boolean; onRun: () => void; onPlan: () => void; }
 
@@ -52,7 +52,9 @@ export default function AttackLab({ topo, req, setReq, run, busy, stale, onRun, 
             {run.notes.map((n) => <p key={n} className="muted">{n}</p>)}
             {!run.converged && <p className="warn">Routing did not converge within the tick limit; treat this result with caution.</p>}
             {run.anomaly !== "none" && <button className="wide" onClick={onPlan}>Find where to filter →</button>}
-            <a className="button wide" href={reportUrl(run.id)} download>Download incident report</a>
+            <a className="button wide" href={reportUrl(run.id)} download>Incident report (Markdown)</a>
+            <a className="button wide" href={reportJsonUrl(run.id)} download>Run record (JSON)</a>
+            <a className="button wide" href={playbookUrl(run.id)} download>Operator playbook (filters)</a>
           </section>
         )}
       </div>
