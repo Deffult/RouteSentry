@@ -19,7 +19,18 @@ This is a self-consistency check on a clean simulator: the detector has complete
 
 Reproduce: `cd backend && python -m pytest -q tests/test_detector.py tests/test_planner.py`
 
+## The planner, checked against brute force
 
----
+`smallest_deployment` claims the fewest ASes that reach the best achievable
+outcome. That claim is now checked against an independent enumeration of every
+subset of ASes (`tests/test_planner_bruteforce.py`, 12 combinations of attack and
+strategy): the planner's remaining harm equals the best harm any subset reaches,
+and it uses no more ASes than the smallest subset that reaches it.
 
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)
+## Does a defense ever make things worse?
+
+A single defense deployed on a single AS, scanned over every attack and every
+attacker position on the default topology: **no case where it increased harm**.
+That is a negative result for this model, not a general claim - BGP is known to
+produce such cases with richer policy, and the scan is cheap to repeat on a
+custom topology.

@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Defense planner: where is the smallest deployment that contains an attack?"""
 from __future__ import annotations
 

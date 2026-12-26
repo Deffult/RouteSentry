@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 from collections import Counter
 
 import pytest
@@ -68,3 +64,27 @@ def test_known_limitation_adjacent_forger_cannot_be_attributed():
     run = run_scenario(DEFAULT, "forged_origin_subprefix", 64514, "192.0.2.0/24")
     assert [(i["kind"], i["suspect_asn"]) for i in run["incidents"]] == \
            [("invalid_announcement", 64517)]
+
+
+def test_ranking_puts_blast_radius_before_novelty():
+    """A wide incident outranks a stranger-looking narrow one."""
+    from app.detector import detect
+    from app.topology import DEFAULT
+
+    class World:
+        asns = DEFAULT.asns
+        roas = ()
+
+        def relationships(self):
+            return DEFAULT.relationships()
+
+    baseline = {"192.0.2.0/24": {64517}, "198.51.100.0/24": {64518}}
+    events = []
+    for i in range(4):  # four prefixes claimed by one suspect, ordinary signals
+        events.append({"tick": 1, "ts": 1, "asn": 64516, "prefix": f"192.0.{i}.0/24",
+                       "path": [64516, 64520, 64517], "origin": 64517, "learned": "provider"})
+    events.append({"tick": 1, "ts": 1, "asn": 64516, "prefix": "198.51.100.0/24",
+                   "path": [64516, 64599, 64518], "origin": 64518, "learned": "provider"})
+    found = detect(events, World(), baseline, population=8)
+    assert found[0]["blast_radius"] >= found[-1]["blast_radius"]
+    assert found[0]["prefixes"] == sorted(f"192.0.{i}.0/24" for i in range(4))

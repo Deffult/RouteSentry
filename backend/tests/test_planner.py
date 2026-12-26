@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 from itertools import combinations
 
 import pytest

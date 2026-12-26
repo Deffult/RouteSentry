@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DemoStep, Plan, Run, RunRequest, Topology } from "./types";
 import { getDemo, getPlan, getTopology, runSimulation } from "./api/client";
@@ -116,12 +112,6 @@ export default function App() {
           </>
         )}
       </main>
-
-      <footer className="app-footer">
-        <span>Developed by <a href="https://github.com/Deffult"
-          target="_blank" rel="noopener noreferrer">Mr.Deffult</a></span>
-        <span>© 2026 Ahmed A. Ahmed</span>
-      </footer>
     </>
   );
 }

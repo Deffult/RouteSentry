@@ -34,8 +34,3 @@ Severity: 80+ critical, 60+ high, 35+ medium, otherwise low. Confidence is "high
 The weights are hand-chosen for triage ordering. They are not calibrated probabilities.
 
 Explanations are fixed templates filled from the evidence. No generative model is involved.
-
-
----
-
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)

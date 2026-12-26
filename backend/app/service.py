@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Runs one scenario end to end and returns a JSON-serialisable result."""
 from __future__ import annotations
 

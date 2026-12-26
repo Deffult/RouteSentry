@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Tiny SQLite store for recent simulation runs."""
 from __future__ import annotations
 

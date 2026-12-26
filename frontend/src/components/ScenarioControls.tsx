@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { Defense, RunRequest, Topology } from "../types";
 import { ATTACKS, DEFENSES, DEFENSE_KEYS, noDefenses } from "../lib/labels";
 

@@ -24,6 +24,8 @@ An earlier version never withdrew routes, so some networks kept paths their neig
 ## What we're proud of
 Every guided demo step, the defense matrix and the detection figures are asserted by tests. Limitations are documented next to results.
 
+We also ran the detector over real archived Internet routing data and checked it against two incidents other people documented: the 2008 Pakistan Telecom / YouTube hijack and the 2019 Verizon / Allegheny Technologies leak. It caught both and named the right attacker in both. The same exercise showed our ranking was wrong - it rewards how unusual an announcement looks rather than how much of the Internet it affects - and we published that finding with the numbers instead of hiding it.
+
 ## What's next
 Partial ASPA and ROA adoption; larger topologies with a faster search; replaying recorded public routing data in MRT format; comparison against a reference router implementation such as BIRD or FRRouting.
 
@@ -36,8 +38,3 @@ python, starlette, pydantic, sqlite, react, typescript, cytoscape.js, docker
 - [ ] This description, edited
 - [ ] Track: General
 - [ ] Any disclosure of AI assistance or pre-existing work that the official rules require
-
-
----
-
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)

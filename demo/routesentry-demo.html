@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteSentry - offline demo</title>
+<style>
+:root { --bg:#0b1220; --card:#131c2e; --line:#26344d; --text:#e8eef8; --muted:#93a4c0;
+        --good:#2f9e6e; --warn:#d98e04; --bad:#d64545; --loop:#8b5cf6; --grey:#6b7280; --accent:#7cc4ff; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+.banner { background:#1b2436; color:var(--muted); font-size:12px; letter-spacing:.04em;
+          text-transform:uppercase; padding:6px 16px; border-bottom:1px solid var(--line); }
+header { padding:18px 20px 6px; }
+h1 { margin:0; font-size:22px; letter-spacing:-.01em; }
+header p { margin:6px 0 0; color:var(--muted); }
+main { padding:0 20px 40px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+@media (max-width:1000px) { main { grid-template-columns:1fr; } }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+h2 { font-size:15px; margin:0 0 10px; letter-spacing:.01em; }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.chip { background:#1a2438; color:var(--text); border:1px solid var(--line); border-radius:999px;
+        padding:5px 11px; font-size:12.5px; cursor:pointer; }
+.chip.on { background:#233a5c; border-color:var(--accent); }
+.story { color:var(--text); margin:0 0 8px; }
+.muted { color:var(--muted); font-size:13px; }
+.headline { font-size:26px; font-weight:650; margin:2px 0 6px; }
+.headline span { display:block; font-size:12.5px; font-weight:400; color:var(--muted); }
+.headline.bad { color:#ff8a8a; } .headline.good { color:#6fe0ad; }
+.legend { display:flex; flex-wrap:wrap; gap:10px; margin:8px 0 0; font-size:12px; color:var(--muted); }
+.legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; }
+svg { width:100%; height:auto; display:block; }
+.node rect { stroke:#0b1220; stroke-width:2; rx:9; }
+.node text { fill:#fff; font-size:10.5px; font-weight:600; text-anchor:middle; pointer-events:none; }
+.node { cursor:pointer; }
+.node.sel rect { stroke:var(--accent); stroke-width:4; }
+.edge { stroke:#52627a; stroke-width:2; fill:none; marker-end:url(#arrow); }
+.edge.peer { stroke-dasharray:5 5; marker-end:none; }
+.edge.trace { stroke:var(--accent); stroke-width:5; }
+input[type=range] { width:100%; }
+.row { display:flex; align-items:center; gap:10px; }
+button { background:#22304a; color:var(--text); border:1px solid var(--line); border-radius:8px;
+         padding:6px 12px; font-size:13px; cursor:pointer; }
+button:hover { border-color:var(--accent); }
+table { width:100%; border-collapse:collapse; font-size:12.5px; }
+th, td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--line); }
+th { color:var(--muted); font-weight:600; }
+td.n { font-variant-numeric:tabular-nums; }
+.inc { border-left:3px solid var(--bad); padding-left:10px; margin:10px 0; }
+.inc h3 { margin:0 0 2px; font-size:13.5px; }
+.inc ul { margin:6px 0 0 16px; padding:0; font-size:12.5px; color:#cdd9ec; }
+.pill { border:1px solid var(--line); border-radius:999px; padding:1px 8px; font-size:11.5px; color:var(--muted); }
+.matrix td button { width:100%; padding:3px 0; }
+.matrix .good { background:#123528; } .matrix .mid { background:#3a2f12; } .matrix .bad { background:#3a1620; }
+footer { padding:0 20px 30px; color:var(--muted); font-size:12px; }
+code { background:#1a2438; padding:1px 5px; border-radius:4px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="banner">Isolated lab simulation &middot; private ASNs and documentation prefixes only &middot; no real routers or feeds</div>
+<header>
+  <h1>RouteSentry</h1>
+  <p>Watch a BGP attack spread, read the evidence, find the smallest place to stop it. This page is a static recording of the real engine: no server, no install.</p>
+</header>
+<main>
+  <div>
+    <section class="card">
+      <div class="chips" id="chips"></div>
+      <p class="story" id="story"></p>
+      <div class="row"><button id="play">&#9654; Replay</button><span class="muted" id="round"></span></div>
+      <input type="range" id="scrub" min="0" value="0">
+    </section>
+    <section class="card">
+      <h2 id="outcomeTitle">Outcome</h2>
+      <p class="headline" id="headline"></p>
+      <p class="muted" id="notes"></p>
+      <div class="legend" id="legend"></div>
+    </section>
+    <section class="card" id="incidentsCard">
+      <h2>Incidents</h2>
+      <div id="incidents"></div>
+    </section>
+  </div>
+  <div>
+    <section class="card">
+      <h2 id="graphTitle">Network</h2>
+      <svg id="graph" viewBox="0 0 560 300" role="img" aria-label="AS-level network"></svg>
+      <p class="muted" id="traceLine">Click a network to trace its traffic.</p>
+    </section>
+    <section class="card">
+      <h2>Attack &times; defense</h2>
+      <p class="muted">Harmed ASes when a defense is deployed on every AS except the attacker.</p>
+      <table class="matrix"><thead><tr><th>Attack</th><th>None</th><th>ROV</th><th>ASPA</th><th>OTC</th><th>All three</th></tr></thead>
+      <tbody id="matrix"></tbody></table>
+    </section>
+  </div>
+</main>
+<footer>
+  Static build of the RouteSentry engine. Every number here was computed by the simulator in
+  <code>backend/app</code> and is re-checked by the test suite; the lab models private-use ASNs and
+  documentation prefixes only. Verified separately against real archived routing data:
+  <code>docs/REAL_DATA.md</code>.
+</footer>
+<script>
+const D = {"topology":{"asns":[64512,64513,64514,64515,64516,64517,64518,64519,64520],"p2c":[[64512,64514],[64512,64516],[64513,64515],[64513,64516],[64514,64517],[64514,64520],[64515,64518],[64516,64519],[64516,64520]],"peers":[[64512,64513],[64514,64515]],"origins":{"192.0.2.0/24":64517,"198.51.100.0/24":64518,"203.0.113.0/24":64519,"2001:db8::/32":64520},"roas":[{"prefix":"192.0.2.0/24","origin":64517,"max_length":24},{"prefix":"198.51.100.0/24","origin":64518,"max_length":24},{"prefix":"203.0.113.0/24","origin":64519,"max_length":24},{"prefix":"2001:db8::/32","origin":64520,"max_length":36}]},"steps":[{"id":"baseline","title":"A healthy network","story":"AS64517 owns 192.0.2.0/24. All eight other ASes deliver traffic to it, and there are no alerts.","run":{"anomaly":"none","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":null,"defenses":{"rov":[],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]},"64520":{"status":"delivered","hops":[64520,64514,64517]}},"asns_changed":[]}],"harmed_asns":[],"population":8,"incidents":[],"notes":["No attack injected. This is the converged baseline."],"converged":true}},{"id":"hijack","title":"Origin hijack","story":"AS64520 announces the same prefix. Three ASes now send their traffic to the attacker. RouteSentry explains why, using RPKI and the baseline.","run":{"anomaly":"origin_hijack","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":"192.0.2.0/24","defenses":{"rov":[],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]}},"asns_changed":[64520]},{"tick":1,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"hijacked","hops":[64516,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"hijacked","hops":[64519,64516,64520]}},"asns_changed":[64516]},{"tick":2,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"hijacked","hops":[64513,64516,64520]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"hijacked","hops":[64516,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"hijacked","hops":[64519,64516,64520]}},"asns_changed":[64513,64519]}],"harmed_asns":[64513,64516,64519],"population":7,"incidents":[{"kind":"origin_hijack","suspect_asn":64520,"prefixes":["192.0.2.0/24"],"signals":[{"previous_origins":[64517],"prefix":"192.0.2.0/24","path":[64516,64520],"signal":"origin_change","source":"baseline"},{"authorized_origins":[64517],"prefix":"192.0.2.0/24","path":[64516,64520],"signal":"rpki_invalid_origin","source":"RPKI"}],"observers":[64513,64516,64519],"first_tick":1,"sample_path":[64516,64520],"sample_prefix":"192.0.2.0/24","first_ts":null,"last_ts":null,"blast_radius":1,"evidence_sources":["RPKI","baseline"],"confidence":"high","risk_score":66,"score_breakdown":{"attack_class":50,"corroboration":5,"spread":11},"severity":"high","explanation":{"title":"Origin hijack","summary":"AS64520 is announcing 192.0.2.0/24 as its own origin. This is not who originated the address space before.","evidence":["Baseline: the origin changed (previously AS64517).","RPKI: 192.0.2.0/24 is Invalid (RFC 6811). The covering ROA authorizes AS64517."],"why_this_score":"50 for the attack class + 5 for corroboration across 2 evidence source(s) + 11 for spread to 3 AS(es), capped at 100.","recommended_action":"Reject RPKI-invalid routes on transit and peering sessions, and contact the AS64520 operator."}}],"notes":[],"converged":true}},{"id":"rov","title":"One filter in the right place","story":"Origin validation (RFC 6811) on just AS64516 stops it. The Defense Planner finds that location by exhaustive search.","run":{"anomaly":"origin_hijack","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":"192.0.2.0/24","defenses":{"rov":[64516],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]}},"asns_changed":[64520]}],"harmed_asns":[],"population":7,"incidents":[],"notes":["The attack was filtered before any other AS accepted it."],"converged":true}},{"id":"forged","title":"The attacker adapts","story":"AS64520 now forges the path so AS64517 still looks like the origin. Origin validation is on every AS and does not help. The unknown link gives it away.","run":{"anomaly":"forged_origin_hijack","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":"192.0.2.0/24","defenses":{"rov":[64512,64513,64514,64515,64516,64517,64518,64519,64520],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]}},"asns_changed":[64520]},{"tick":1,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"hijacked","hops":[64516,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"hijacked","hops":[64519,64516,64520]}},"asns_changed":[64516]},{"tick":2,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"hijacked","hops":[64513,64516,64520]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"hijacked","hops":[64516,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"hijacked","hops":[64519,64516,64520]}},"asns_changed":[64513,64519]}],"harmed_asns":[64513,64516,64519],"population":7,"incidents":[{"kind":"forged_origin_hijack","suspect_asn":64520,"prefixes":["192.0.2.0/24"],"signals":[{"link":[64520,64517],"prefix":"192.0.2.0/24","path":[64516,64520,64517],"signal":"unknown_adjacency","source":"relationships"}],"observers":[64513,64516,64519],"first_tick":1,"sample_path":[64516,64520,64517],"sample_prefix":"192.0.2.0/24","first_ts":null,"last_ts":null,"blast_radius":1,"evidence_sources":["relationships"],"confidence":"medium","risk_score":61,"score_breakdown":{"attack_class":50,"corroboration":0,"spread":11},"severity":"high","explanation":{"title":"Forged-origin hijack","summary":"A path claims AS64520 connects directly to the legitimate origin of 192.0.2.0/24, but no such link is known. The origin looks correct, so origin validation alone cannot reject it.","evidence":["Relationships: no known link AS64520\u2013AS64517 in path AS64516 \u2192 AS64520 \u2192 AS64517."],"why_this_score":"50 for the attack class + 0 for corroboration across 1 evidence source(s) + 11 for spread to 3 AS(es), capped at 100.","recommended_action":"Filter AS64520's announcements, and deploy ASPA verification on its providers and peers."}}],"notes":["Defenses on AS64520 are ignored: a hostile or broken AS cannot be relied on."],"converged":true}},{"id":"aspa","title":"Path validation closes the gap","story":"ASPA verification on AS64516 rejects the forged path (assuming every AS has published its providers).","run":{"anomaly":"forged_origin_hijack","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":"192.0.2.0/24","defenses":{"rov":[],"aspa":[64516],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]}},"asns_changed":[64520]}],"harmed_asns":[],"population":7,"incidents":[],"notes":["The attack was filtered before any other AS accepted it."],"converged":true}},{"id":"leak","title":"A route leak","story":"No one lies about origin: AS64520 simply re-exports provider routes. Traffic still arrives, but now detours through it.","run":{"anomaly":"route_leak","attacker":64520,"victim_prefix":"192.0.2.0/24","victim_origin":64517,"target_address":"192.0.2.1","announced_prefix":null,"defenses":{"rov":[],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"delivered","hops":[64516,64512,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"delivered","hops":[64519,64516,64512,64514,64517]}},"asns_changed":[64520]},{"tick":1,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"delivered","hops":[64513,64512,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"intercepted","hops":[64516,64520,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"intercepted","hops":[64519,64516,64520,64514,64517]}},"asns_changed":[64514,64516]},{"tick":2,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"intercepted","hops":[64513,64516,64520,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"intercepted","hops":[64516,64520,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"intercepted","hops":[64519,64516,64520,64514,64517]}},"asns_changed":[64512,64513,64515,64517,64519]},{"tick":3,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64517]},"64513":{"status":"intercepted","hops":[64513,64516,64520,64514,64517]},"64514":{"status":"delivered","hops":[64514,64517]},"64515":{"status":"delivered","hops":[64515,64514,64517]},"64516":{"status":"intercepted","hops":[64516,64520,64514,64517]},"64518":{"status":"delivered","hops":[64518,64515,64514,64517]},"64519":{"status":"intercepted","hops":[64519,64516,64520,64514,64517]}},"asns_changed":[64518]}],"harmed_asns":[64513,64516,64519],"population":7,"incidents":[{"kind":"route_leak","suspect_asn":64520,"prefixes":["192.0.2.0/24","198.51.100.0/24","203.0.113.0/24"],"signals":[{"link":[64520,64514],"prefix":"203.0.113.0/24","path":[64514,64520,64516,64519],"signal":"valley_violation","source":"relationships"}],"observers":[64512,64513,64514,64515,64516,64517,64518,64519],"first_tick":1,"sample_path":[64514,64520,64516,64519],"sample_prefix":"203.0.113.0/24","first_ts":null,"last_ts":null,"blast_radius":3,"evidence_sources":["relationships"],"confidence":"medium","risk_score":75,"score_breakdown":{"attack_class":45,"corroboration":0,"spread":30},"severity":"high","explanation":{"title":"Route leak","summary":"AS64520 passed routes learned from a provider or peer on to another provider or peer, pulling traffic through a network that should not carry it.","evidence":["Relationships: path AS64514 \u2192 AS64520 \u2192 AS64516 \u2192 AS64519 is not valley-free; AS64520 re-exported to AS64514."],"why_this_score":"45 for the attack class + 0 for corroboration across 1 evidence source(s) + 30 for spread to 8 AS(es), capped at 100.","recommended_action":"Enable BGP roles with Only-To-Customer (RFC 9234) or ASPA verification on sessions with AS64520; add customer prefix filters."}}],"notes":[],"converged":true}},{"id":"maxlength","title":"A loose ROA backfires","story":"The ROA for 2001:db8::/32 allows lengths up to /36. A forged-origin /33 is therefore RPKI-valid everywhere and captures every observer (RFC 9319).","run":{"anomaly":"forged_origin_subprefix","attacker":64519,"victim_prefix":"2001:db8::/32","victim_origin":64520,"target_address":"2001:db8::1","announced_prefix":"2001:db8::/33","defenses":{"rov":[64512,64513,64514,64515,64516,64517,64518,64519,64520],"aspa":[],"otc":[]},"frames":[{"tick":0,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64520]},"64513":{"status":"delivered","hops":[64513,64516,64520]},"64514":{"status":"delivered","hops":[64514,64520]},"64515":{"status":"delivered","hops":[64515,64514,64520]},"64516":{"status":"delivered","hops":[64516,64520]},"64517":{"status":"delivered","hops":[64517,64514,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64520]}},"asns_changed":[64519]},{"tick":1,"traffic":{"64512":{"status":"delivered","hops":[64512,64514,64520]},"64513":{"status":"hijacked","hops":[64513,64516,64519]},"64514":{"status":"delivered","hops":[64514,64520]},"64515":{"status":"delivered","hops":[64515,64514,64520]},"64516":{"status":"hijacked","hops":[64516,64519]},"64517":{"status":"delivered","hops":[64517,64514,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64520]}},"asns_changed":[64516]},{"tick":2,"traffic":{"64512":{"status":"hijacked","hops":[64512,64516,64519]},"64513":{"status":"hijacked","hops":[64513,64516,64519]},"64514":{"status":"delivered","hops":[64514,64520]},"64515":{"status":"delivered","hops":[64515,64514,64520]},"64516":{"status":"hijacked","hops":[64516,64519]},"64517":{"status":"delivered","hops":[64517,64514,64520]},"64518":{"status":"delivered","hops":[64518,64515,64514,64520]}},"asns_changed":[64512,64513]},{"tick":3,"traffic":{"64512":{"status":"hijacked","hops":[64512,64516,64519]},"64513":{"status":"hijacked","hops":[64513,64516,64519]},"64514":{"status":"hijacked","hops":[64514,64512,64516,64519]},"64515":{"status":"hijacked","hops":[64515,64513,64516,64519]},"64516":{"status":"hijacked","hops":[64516,64519]},"64517":{"status":"hijacked","hops":[64517,64514,64512,64516,64519]},"64518":{"status":"hijacked","hops":[64518,64515,64513,64516,64519]}},"asns_changed":[64514,64515]},{"tick":4,"traffic":{"64512":{"status":"hijacked","hops":[64512,64516,64519]},"64513":{"status":"hijacked","hops":[64513,64516,64519]},"64514":{"status":"hijacked","hops":[64514,64512,64516,64519]},"64515":{"status":"hijacked","hops":[64515,64513,64516,64519]},"64516":{"status":"hijacked","hops":[64516,64519]},"64517":{"status":"hijacked","hops":[64517,64514,64512,64516,64519]},"64518":{"status":"hijacked","hops":[64518,64515,64513,64516,64519]}},"asns_changed":[64517,64518]}],"harmed_asns":[64512,64513,64514,64515,64516,64517,64518],"population":7,"incidents":[{"kind":"forged_origin_subprefix","suspect_asn":64519,"prefixes":["2001:db8::/33"],"signals":[{"covering_prefix":"2001:db8::/32","prefix":"2001:db8::/33","path":[64516,64519,64520],"signal":"new_more_specific","source":"baseline"},{"link":[64519,64520],"prefix":"2001:db8::/33","path":[64516,64519,64520],"signal":"unknown_adjacency","source":"relationships"}],"observers":[64512,64513,64514,64515,64516,64517,64518],"first_tick":1,"sample_path":[64516,64519,64520],"sample_prefix":"2001:db8::/33","first_ts":null,"last_ts":null,"blast_radius":1,"evidence_sources":["baseline","relationships"],"confidence":"high","risk_score":91,"score_breakdown":{"attack_class":60,"corroboration":5,"spread":26},"severity":"critical","explanation":{"title":"Forged-origin sub-prefix hijack","summary":"AS64519 appears to forge a link to the legitimate origin to announce the more specific 2001:db8::/33. It wins by longest-prefix match wherever it is accepted.","evidence":["Baseline: 2001:db8::/33 was not announced before; it falls inside 2001:db8::/32.","Relationships: no known link AS64519\u2013AS64520 in path AS64516 \u2192 AS64519 \u2192 AS64520."],"why_this_score":"60 for the attack class + 5 for corroboration across 2 evidence source(s) + 26 for spread to 7 AS(es), capped at 100.","recommended_action":"Remove the loose ROA maxLength (RFC 9319) and deploy ASPA verification on AS64519's providers and peers."}}],"notes":["Defenses on AS64519 are ignored: a hostile or broken AS cannot be relied on."],"converged":true}}],"matrix":[{"anomaly":"origin_hijack","none":3,"rov":0,"aspa":3,"otc":3,"combined":0},{"anomaly":"subprefix_hijack","none":7,"rov":0,"aspa":7,"otc":7,"combined":0},{"anomaly":"forged_origin_hijack","none":3,"rov":3,"aspa":0,"otc":3,"combined":0},{"anomaly":"forged_origin_subprefix","none":7,"rov":0,"aspa":0,"otc":7,"combined":0},{"anomaly":"route_leak","none":3,"rov":3,"aspa":0,"otc":0,"combined":0}]};
+const COLOR = {delivered:"#2f9e6e", intercepted:"#d98e04", hijacked:"#d64545", loop:"#8b5cf6", unreachable:"#6b7280"};
+const STATUS = {delivered:"Delivered", intercepted:"Intercepted", hijacked:"Hijacked", loop:"Looping", unreachable:"Unreachable"};
+const ATTACK = {none:"No attack (baseline)", origin_hijack:"Origin hijack", subprefix_hijack:"Sub-prefix hijack",
+  forged_origin_hijack:"Forged-origin hijack", forged_origin_subprefix:"Forged-origin sub-prefix", route_leak:"Route leak"};
+const state = {step:0, frame:0, playing:false, picked:null, timer:null};
+
+// --- layout: providers above customers, same rule as the React UI -----------
+function positions(t) {
+  const depth = {}; t.asns.forEach(a => depth[a] = 0);
+  t.asns.forEach(() => t.p2c.forEach(([p,c]) => { depth[c] = Math.max(depth[c], depth[p]+1); }));
+  const out = {}, tiers = Math.max(...Object.values(depth)) + 1;
+  for (let d = 0; d < tiers; d++) {
+    const anchor = a => { const ps = t.p2c.filter(([,c]) => c === a).map(([p]) => out[p].x);
+                          return ps.length ? ps.reduce((s,x)=>s+x,0)/ps.length : 0; };
+    const row = t.asns.filter(a => depth[a] === d).sort((a,b) => anchor(a)-anchor(b) || a-b);
+    row.forEach((a,i) => { out[a] = { x: 70 + (i + (tiers-1-d)*0.5) * (440 / Math.max(row.length,1)) + (row.length===1?160:0), y: 40 + d*95 }; });
+  }
+  return out;
+}
+const pos = positions(D.topology);
+const W = 560, H = Math.max(220, 60 + Math.max(...Object.values(pos).map(p => p.y)));
+document.getElementById("graph").setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+function svgEl(name, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function drawGraph(run, frame, picked) {
+  const svg = document.getElementById("graph"); svg.innerHTML = "";
+  const defs = svgEl("defs", {}); const marker = svgEl("marker", {id:"arrow", markerWidth:8, markerHeight:8,
+    refX:7, refY:4, orient:"auto"}); marker.appendChild(svgEl("path", {d:"M0,0 L8,4 L0,8 z", fill:"#52627a"}));
+  defs.appendChild(marker); svg.appendChild(defs);
+  const traffic = frame ? frame.traffic : {};
+  const hops = picked !== null && traffic[picked] ? traffic[picked].hops : [];
+  const traced = new Set(); for (let i=0;i+1<hops.length;i++) traced.add(hops[i]+">"+hops[i+1]);
+  D.topology.p2c.forEach(([p,c]) => {
+    const a = pos[p], b = pos[c];
+    const on = traced.has(p+">"+c) || traced.has(c+">"+p);
+    svg.appendChild(svgEl("line", {x1:a.x, y1:a.y+16, x2:b.x, y2:b.y-16, class:"edge" + (on?" trace":"")}));
+  });
+  D.topology.peers.forEach(([p,q]) => {
+    const a = pos[p], b = pos[q];
+    const on = traced.has(p+">"+q) || traced.has(q+">"+p);
+    svg.appendChild(svgEl("line", {x1:a.x, y1:a.y, x2:b.x, y2:b.y, class:"edge peer" + (on?" trace":"")}));
+  });
+  const run_ = D.steps[state.step].run;
+  D.topology.asns.forEach(a => {
+    const st = traffic[String(a)] ? traffic[String(a)].status : null;
+    const role = a === run_.attacker && run_.anomaly !== "none" ? "ATTACKER"
+               : a === run_.victim_origin ? "OWNER" : st ? STATUS[st] : "";
+    const fill = a === run_.attacker && run_.anomaly !== "none" ? "#8f2230"
+               : a === run_.victim_origin ? "#1f6f55" : st ? COLOR[st] : "#3d6a99";
+    const g = svgEl("g", {class: "node" + (a === picked ? " sel" : ""), transform:`translate(${pos[a].x},${pos[a].y})`});
+    g.appendChild(svgEl("rect", {x:-40, y:-16, width:80, height:34, fill, class:"node"}));
+    const t1 = svgEl("text", {y:-2}); t1.textContent = "AS" + a; g.appendChild(t1);
+    const t2 = svgEl("text", {y:10, style:"font-weight:400;font-size:9px;fill:#dbe6f6"}); t2.textContent = role; g.appendChild(t2);
+    g.addEventListener("click", () => { state.picked = a; render(); });
+    svg.appendChild(g);
+  });
+}
+function render() {
+  const step = D.steps[state.step], run = step.run;
+  const last = run.frames.length - 1;
+  const frame = run.frames[Math.min(state.frame, last)];
+  document.getElementById("story").textContent = step.story;
+  document.getElementById("round").textContent = frame.tick === 0 ? "injection" : "round " + frame.tick;
+  document.getElementById("scrub").max = last;
+  document.getElementById("scrub").value = Math.min(state.frame, last);
+  const n = run.harmed_asns.length;
+  const head = document.getElementById("headline");
+  head.className = "headline " + (n ? "bad" : "good");
+  head.innerHTML = `${n} of ${run.population}<span>ASes have their traffic to ${run.target_address} harmed</span>`;
+  document.getElementById("outcomeTitle").textContent = ATTACK[run.anomaly] + " · " + run.target_address;
+  document.getElementById("notes").textContent = run.notes.join(" ");
+  document.getElementById("graphTitle").textContent = ATTACK[run.anomaly] + " · traffic to " + run.target_address;
+  drawGraph(run, frame, state.picked);
+  const picked = state.picked;
+  document.getElementById("traceLine").textContent = picked !== null && frame.traffic[String(picked)]
+    ? `Path from AS${picked}: ${frame.traffic[String(picked)].hops.map(h => "AS"+h).join(" -> ")} (${STATUS[frame.traffic[String(picked)].status].toLowerCase()})`
+    : "Click a network to trace its traffic.";
+  const legend = document.getElementById("legend"); legend.innerHTML = "";
+  const counts = {}; Object.values(frame.traffic).forEach(t => counts[t.status] = (counts[t.status]||0)+1);
+  Object.keys(STATUS).filter(s => counts[s]).forEach(s => {
+    const span = document.createElement("span"); span.innerHTML = `<i style="background:${COLOR[s]}"></i>${STATUS[s]}: ${counts[s]}`;
+    legend.appendChild(span);
+  });
+  const box = document.getElementById("incidents"); box.innerHTML = "";
+  if (!run.incidents.length) box.innerHTML = '<p class="muted">No incidents: this is the converged baseline.</p>';
+  run.incidents.slice(0, 4).forEach(inc => {
+    const div = document.createElement("div"); div.className = "inc";
+    div.innerHTML = `<h3>${inc.explanation.title}: AS${inc.suspect_asn} (suspected)</h3>
+      <p class="muted">risk <b>${inc.risk_score}/100</b> (${inc.severity}) · confidence ${inc.confidence} · ${inc.prefixes.length} prefix(es) · ${inc.observers.length} observer(s)</p>
+      <ul>${inc.explanation.evidence.map(e => `<li>${e}</li>`).join("")}</ul>
+      <p class="muted">${inc.explanation.why_this_score}</p>
+      <p class="muted"><b>Recommended:</b> ${inc.explanation.recommended_action}</p>`;
+    box.appendChild(div);
+  });
+}
+function play() {
+  clearInterval(state.timer);
+  const last = D.steps[state.step].run.frames.length - 1;
+  state.frame = 0; state.playing = true; render();
+  state.timer = setInterval(() => {
+    state.frame += 1;
+    if (state.frame >= last) { clearInterval(state.timer); state.playing = false; state.frame = last; }
+    render();
+  }, 900);
+}
+document.getElementById("play").addEventListener("click", play);
+document.getElementById("scrub").addEventListener("input", e => {
+  clearInterval(state.timer); state.frame = Number(e.target.value); render();
+});
+const chips = document.getElementById("chips");
+D.steps.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "chip" + (i === 0 ? " on" : ""); b.textContent = `${i+1}. ${s.title}`;
+  b.addEventListener("click", () => {
+    state.step = i; state.picked = null;
+    document.querySelectorAll(".chip").forEach((c, j) => c.classList.toggle("on", j === i));
+    clearInterval(state.timer);
+    state.frame = D.steps[i].run.frames.length - 1;
+    render();
+  });
+  chips.appendChild(b);
+});
+const rows = document.getElementById("matrix");
+D.matrix.forEach(row => {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<th scope="row">${ATTACK[row.anomaly]}</th>`;
+  ["none","rov","aspa","otc","combined"].forEach(k => {
+    const td = document.createElement("td");
+    const btn = document.createElement("button");
+    btn.className = row[k] === 0 ? "good" : row[k] < row.none ? "mid" : "bad";
+    btn.textContent = row[k];
+    btn.title = ATTACK[row.anomaly] + " with " + k + ": " + row[k] + " harmed";
+    td.appendChild(btn); tr.appendChild(td);
+  });
+  rows.appendChild(tr);
+});
+const wanted = Number((location.hash.match(/step=(\d+)/) || [])[1] || 1) - 1;
+if (wanted > 0 && wanted < D.steps.length) {
+  state.step = wanted;
+  document.querySelectorAll(".chip").forEach((c, j) => c.classList.toggle("on", j === wanted));
+}
+state.frame = D.steps[state.step].run.frames.length - 1;
+render();
+</script>
+</body>
+</html>

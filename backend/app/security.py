@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Routing security checks: RPKI origin validation and ASPA path verification."""
 from __future__ import annotations
 
@@ -68,7 +64,14 @@ def aspa_state(path: Sequence[int], from_provider: bool,
     return "valid"
 
 
-def valley_violation(path: Sequence[int], rel: Mapping[int, Mapping[int, str]]):
+def _relation(rel, a: int, b: int):
+    fast = getattr(rel, "relation", None)
+    if fast is not None:
+        return fast(a, b)
+    return rel.get(a, {}).get(b)
+
+
+def valley_violation(path: Sequence[int], rel):
     """Return the (leaker, next_as) edge where a path stops being valley-free, else None.
 
     `path` is ordered receiver .. origin. Hops with an unknown relationship are
@@ -77,7 +80,7 @@ def valley_violation(path: Sequence[int], rel: Mapping[int, Mapping[int, str]]):
     descending = False
     forward = list(reversed(path))  # origin -> receiver
     for x, y in pairwise(forward):
-        relation = rel.get(x, {}).get(y)
+        relation = _relation(rel, x, y)
         if relation is None:
             continue
         if relation in ("provider", "peer") and descending:

@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Guided demo: a short story that runs on the default topology.
 
 `expect_harmed` is asserted by the tests, so the narration cannot silently drift

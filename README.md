@@ -6,6 +6,29 @@ RouteSentry is an isolated BGP security lab. It simulates routing between privat
 
 > Simulation only: RFC 6996 private ASNs and RFC 5737 / RFC 3849 documentation prefixes. No real routers, no live BGP feeds.
 
+## Verified against real routing data
+
+The lab is a simulation, and a simulation agreeing with itself proves nothing. So
+the same detector, unchanged, also runs over archived Internet routing data and is
+measured against incidents other people documented.
+
+| Documented incident | Detected | Attacker named | Class | First alarm |
+|---|---|---|---|---|
+| 2008 Pakistan Telecom / YouTube hijack (AS17557, 208.65.153.0/24) | yes | AS17557 | sub-prefix hijack | 57 s after the announcement |
+| 2019 Verizon / Allegheny Technologies leak (AS396531) | yes | AS396531 | route leak | 29 min after the first leaked path |
+
+Inputs are RouteViews MRT archives, CAIDA AS relationships and the published
+write-ups; none of it is produced by this project. The same page reports the
+false-positive numbers and the two things the measurement showed were wrong
+(ranking by novelty instead of blast radius, and an alarm volume no operator
+could work through): [docs/REAL_DATA.md](docs/REAL_DATA.md).
+
+```bash
+cd backend
+python scripts/fetch_real_data.py --into ../data-cache   # once, ~250 MB
+python -m app.realdata --cache ../data-cache             # the numbers above
+```
+
 ![Attack Lab showing a route leak](docs/images/attack-lab.png)
 
 ## What it does
@@ -18,6 +41,20 @@ RouteSentry is an isolated BGP security lab. It simulates routing between privat
 | **Your own network** | Edit the topology and ROAs as JSON (up to 12 ASes), validated server-side. |
 
 ![Defense Planner](docs/images/defense-planner.png)
+
+## Open it without installing anything
+
+`demo/routesentry-demo.html` is a single self-contained page: the guided story,
+every attack against the default lab, the incident evidence and the defense
+matrix, all computed by the same engine and embedded as data. No server, no build
+step, no network - double-click it, or put it on any static host.
+
+```bash
+cd backend && python -m app.demo_build --out ../demo/routesentry-demo.html
+```
+
+A test re-runs the engine and fails if the page ever shows a number the simulator
+does not produce.
 
 ## Run it
 
@@ -44,7 +81,7 @@ python -m app                    # then open http://127.0.0.1:8000
 cd backend && pip install -r requirements-dev.txt && python -m pytest -q
 ```
 
-The seven-step guided demo at the top of the Attack Lab is the quickest tour. Tests assert the harm count of every step.
+The seven-step guided demo at the top of the Attack Lab is the quickest tour. Tests assert the harm count of every step. The real-data back-test has its own offline tests: they build small MRT archives in a temporary directory, so `python -m pytest -q` exercises the archive reader and the detection path without a download.
 
 ## Results on the default 9-AS lab
 
@@ -85,6 +122,3 @@ Detection was measured over every valid attacker and victim pair; see [docs/EVAL
 - A local lab tool: no authentication or rate limiting. Do not expose it to the Internet.
 
 More: [architecture](docs/ARCHITECTURE.md) · [detection method](docs/DETECTION_METHODOLOGY.md) · [threat model](docs/THREAT_MODEL.md)
-## Contact (mrdffult@gmail.com)
-## Author
-**Ahmed A. Ahmed (Mr.Deffult)** · [GitHub](https://github.com/Deffult)

@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 export type Defense = "rov" | "aspa" | "otc";
 export type Defenses = Record<Defense, number[]>;
 export type Status = "delivered" | "intercepted" | "hijacked" | "loop" | "unreachable";

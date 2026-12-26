@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { DemoStep, Plan, Run, RunRequest, Topology } from "../types";
 
 async function call<T>(url: string, body?: unknown): Promise<T> {

@@ -19,8 +19,3 @@ No code opens BGP sessions or configures routers. Only private ASNs and document
 
 ## References
 RFC 6811 (origin validation), RFC 9319 (maxLength), RFC 9234 (roles and OTC), RFC 7908 (route leak definitions), RFC 6996, RFC 5737, RFC 3849, draft-ietf-sidrops-aspa-verification.
-
-
----
-
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)

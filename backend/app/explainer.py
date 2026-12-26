@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Template-based explanations filled only from detector evidence (no generative text)."""
 
 TITLE = {

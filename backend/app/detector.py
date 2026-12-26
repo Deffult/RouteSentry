@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Rule-based detector with evidence correlation and a transparent risk score.
 
 The detector never sees the scenario parameters (attacker, attack type). It only
@@ -27,8 +23,37 @@ BASE_SCORE = {"subprefix_hijack": 60, "forged_origin_subprefix": 60, "origin_hij
 SEVERITY = ((80, "critical"), (60, "high"), (35, "medium"), (0, "low"))
 
 
-def _baseline_cover(net, baseline: dict[str, set[int]]):
-    """The most specific pre-incident prefix covering `net`, if any."""
+def _relation(rel, a: int, b: int):
+    """Relationship of b to a, from either a nested dict or an index object."""
+    fast = getattr(rel, "relation", None)
+    if fast is not None:
+        return fast(a, b)
+    return rel.get(a, {}).get(b)
+
+
+def _known(rel, asn: int) -> bool:
+    """Whether the relationship data says anything at all about this AS.
+
+    A link that is missing between two ASes the dataset does not describe is
+    missing coverage, not evidence. Only a link missing between two networks it
+    does describe is worth reporting.
+    """
+    known = getattr(rel, "known", None)
+    if known is not None:
+        return known(asn)
+    return asn in rel
+
+
+def _baseline_cover(net, baseline):
+    """The most specific pre-incident prefix covering `net`, if any.
+
+    A real routing table has a few hundred thousand prefixes, so a baseline may
+    supply its own `cover()`; the scan below is the exact fallback for a plain
+    dict.
+    """
+    fast = getattr(baseline, "cover", None)
+    if fast is not None:
+        return fast(net)
     found = [b for b in baseline
              if (n := ipaddress.ip_network(b)).version == net.version and net.subnet_of(n)]
     return max(found, key=lambda b: ipaddress.ip_network(b).prefixlen) if found else None
@@ -56,7 +81,8 @@ def signals_for(event: dict, topo: Topology, rel, baseline: dict[str, set[int]])
         else:
             out.append(("rpki_invalid_origin", origin,
                         {"authorized_origins": sorted({r.origin for r in covering})}))
-    unknown = [(x, y) for x, y in pairwise(path) if y not in rel.get(x, {})]
+    unknown = [(x, y) for x, y in pairwise(path)
+               if _relation(rel, x, y) is None and _known(rel, x) and _known(rel, y)]
     if unknown:
         x, y = unknown[-1]  # the one closest to the origin
         out.append(("unknown_adjacency", x, {"link": [x, y]}))
@@ -81,9 +107,15 @@ def classify(signals: set[str]) -> str:
     return "unexpected_more_specific"
 
 
-def detect(events: list[dict], topo: Topology, baseline: dict[str, set[int]]) -> list[dict]:
-    """Correlate signals into one incident per (classification, suspect AS)."""
+def detect(events, topo: Topology, baseline, population: int | None = None) -> list[dict]:
+    """Correlate signals into one incident per (classification, suspect AS).
+
+    `population` is how many observers the spread share is measured against; it
+    defaults to the topology's AS count, and a real-data caller passes the number
+    of collector peers instead.
+    """
     rel = topo.relationships()
+    observers_total = population if population is not None else len(topo.asns) - 1
     incidents: dict[tuple, dict] = {}
     for e in events:
         # Locally originated routes are not observations of a propagated announcement.
@@ -99,25 +131,33 @@ def detect(events: list[dict], topo: Topology, baseline: dict[str, set[int]]) ->
         inc = incidents.setdefault((kind, suspect), {
             "kind": kind, "suspect_asn": suspect, "prefixes": set(), "signals": {},
             "observers": set(), "first_tick": e["tick"], "sample_path": e["path"],
-            "sample_prefix": e["prefix"]})
+            "sample_prefix": e["prefix"], "first_ts": e.get("ts"), "last_ts": e.get("ts")})
         inc["prefixes"].add(e["prefix"])
         inc["observers"].add(e["asn"])
+        if e.get("ts") is not None:
+            inc["first_ts"] = min(inc["first_ts"] or e["ts"], e["ts"])
+            inc["last_ts"] = max(inc["last_ts"] or e["ts"], e["ts"])
         for signal, _, detail in found:
             inc["signals"].setdefault(signal, dict(detail, prefix=e["prefix"], path=e["path"]))
 
     results = []
     for inc in incidents.values():
         sources = sorted({SOURCES[s] for s in inc["signals"]})
-        spread = len(inc["observers"]) / max(1, len(topo.asns) - 1)
+        spread = len(inc["observers"]) / max(1, observers_total)
         breakdown = {"attack_class": BASE_SCORE[inc["kind"]],
                      "corroboration": 5 * (len(sources) - 1),
                      "spread": round(30 * min(1.0, spread))}
         score = min(100, sum(breakdown.values()))
         inc.update(
+            blast_radius=len(inc["prefixes"]),
             prefixes=sorted(inc["prefixes"]), observers=sorted(inc["observers"]),
             signals=[dict(d, signal=s, source=SOURCES[s]) for s, d in sorted(inc["signals"].items())],
             evidence_sources=sources, confidence="high" if len(sources) > 1 else "medium",
             risk_score=score, score_breakdown=breakdown,
             severity=next(label for floor, label in SEVERITY if score >= floor))
         results.append(inc)
-    return sorted(results, key=lambda i: (-i["risk_score"], i["kind"], i["suspect_asn"]))
+    # Rank by how much of the Internet the incident claims, then by how unusual it
+    # looks: a leak that moves 64,000 prefixes matters more than a strange-looking
+    # announcement about four of them.
+    return sorted(results, key=lambda i: (-i["blast_radius"], -i["risk_score"],
+                                          i["kind"], i["suspect_asn"]))

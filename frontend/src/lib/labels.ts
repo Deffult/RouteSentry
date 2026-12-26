@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { Defense, Defenses, Status } from "../types";
 
 export const ATTACKS: Record<string, string> = {

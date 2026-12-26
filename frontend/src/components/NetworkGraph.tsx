@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
 import type { Defenses, Topology, Traffic } from "../types";

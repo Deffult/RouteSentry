@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { Incident, Run } from "../types";
 import { asList, asPath } from "../lib/labels";
 

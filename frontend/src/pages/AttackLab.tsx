@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import { useEffect, useState } from "react";
 import type { Run, RunRequest, Status, Topology } from "../types";
 import NetworkGraph from "../components/NetworkGraph";

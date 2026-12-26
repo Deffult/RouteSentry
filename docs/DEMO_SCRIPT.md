@@ -19,8 +19,3 @@
 **Technical line to add if time allows:** "The backend is a deterministic Gao-Rexford BGP simulator with Python tests covering every attacker and victim pair."
 
 Say "in this lab model" at least once. Do not claim real-world detection accuracy.
-
-
----
-
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)

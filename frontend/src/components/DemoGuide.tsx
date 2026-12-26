@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { DemoStep } from "../types";
 
 export default function DemoGuide({ steps, active, onPick, busy }: { steps: DemoStep[]; active?: string; onPick: (s: DemoStep) => void; busy: boolean }) {

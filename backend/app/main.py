@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """HTTP API (Starlette) and static hosting for the built UI."""
 from __future__ import annotations
 

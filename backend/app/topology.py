@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Lab topology model and validation.
 
 Only private ASNs (RFC 6996) and documentation prefixes (RFC 5737 / RFC 3849) are

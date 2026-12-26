@@ -29,8 +29,3 @@ For each defense, first measure harm with it on every AS except the attacker. Th
 - The detector receives no scenario parameters.
 - Results are only shown in the UI together with the topology they were computed on.
 - Same origin only (no CORS), strict request schemas, 32 KB body limit, content security policy.
-
-
----
-
-**Author:** Ahmed A. Ahmed (Mr.Deffult) · [GitHub](https://github.com/Deffult)

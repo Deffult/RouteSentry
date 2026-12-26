@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Deterministic AS-level BGP simulator (Gao-Rexford policies). No network I/O.
 
 Each AS keeps one Adj-RIB-In entry per neighbour, so a later announcement replaces

@@ -1,7 +1,3 @@
-# RouteSentry
-# Author: Ahmed A. Ahmed (Mr.Deffult)
-# GitHub: https://github.com/Deffult
-
 """Data-plane view: where does traffic for the victim address actually go?"""
 from __future__ import annotations
 

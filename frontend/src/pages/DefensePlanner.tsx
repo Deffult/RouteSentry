@@ -1,7 +1,3 @@
-// RouteSentry
-// Author: Ahmed A. Ahmed (Mr.Deffult)
-// GitHub: https://github.com/Deffult
-
 import type { Defense, Defenses, Plan, RunRequest, Strategy } from "../types";
 import { ATTACKS, DEFENSES, DEFENSE_KEYS, asList, noDefenses } from "../lib/labels";
 
