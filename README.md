@@ -36,15 +36,15 @@ python -m app.realdata --cache ../data-cache             # the numbers above
 
 ## What it does
 
-Eight pages, all served by the same engine:
+Views served by the same engine:
 
 | Page | What it answers |
 |---|---|
 | **Attack Lab** | Five attacks (origin, sub-prefix, forged-origin, forged-origin sub-prefix, route leak), replayed round by round with per-AS forwarding paths: delivered, intercepted or hijacked. |
 | **Defense Planner** | The fewest ASes where ROV (RFC 6811), ASPA (IETF draft) or Only-To-Customer (RFC 9234) contain the attack, plus an attack x defense matrix. Checked against brute force over every subset. |
 | **Timeline** | One incident's propagation round by round: who changed their route, how many are harmed, when the alert fired. |
-| **Replay** | A documented incident stepped through from the real archive: which origins were announcing the prefixes, how many collectors saw them, minute by minute. |
-| **Real data** | The detector run over archived Internet announcements, judged against two incidents other people documented, with the sources and the incidents it raised. |
+| **Replay** | A documented incident stepped through from the real archive: which origins were announcing the prefixes, how many collectors saw them, in five-minute steps. |
+| **Real data** | The detector run over archived Internet announcements, judged against three independently documented incidents, with the sources and the incidents it raised. |
 | **Benchmark** | The before/after numbers: detection, first-alarm time, both rankings, and the alarm volume against a quiet control window. |
 | **Prefix lookup** | For any documentation prefix: who originates it, which ROA covers it, its ROV state, and what RPKI would and would not stop here. |
 | **AS explorer** | For any AS in the lab: providers, customers, peers, what it originates, what it can reach. |
@@ -55,6 +55,28 @@ Every number on a page comes from an endpoint (`/api/prefix`, `/api/as/{asn}`,
 typed response model and tests. No page computes a number of its own.
 
 ![Defense Planner](docs/images/defense-planner.png)
+
+## Screenshots
+
+**Replay from the 2008 archive**
+
+![Replay from the 2008 archive](docs/images/replay-2008.png)
+
+**Detection results and sources**
+
+![Detection results and sources](docs/images/real-data-2008.png)
+
+**Examples of detection evidence and defense outcomes**
+
+![Examples of detection evidence and defense outcomes](docs/images/attack-gallery.png)
+
+**Defense coverage in the lab**
+
+![Defense coverage in the lab](docs/images/defense-coverage.png)
+
+**Benchmark across three incidents and their control windows**
+
+![Benchmark across three incidents and their control windows](docs/images/benchmark.png)
 
 ## Open it without installing anything
 
